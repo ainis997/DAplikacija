@@ -65,8 +65,12 @@ contract PrekiuPirkimas {
     event PristatymasPatvirtintas(uint indexed uzsakymoID);
     event UzsakymasUzbaigtas(uint indexed uzsakymoID);
     event UzsakymasAtsauktas(uint indexed uzsakymoID);
-    event MokejimasIvykdytas();
-    event GrazinimasIvykdytas(address indexed pirkejas, uint suma);
+    event MokejimasIvykdytas(uint indexed uzsakymoID, uint suma);
+    event GrazinimasIvykdytas(
+        uint indexed uzsakymoID,
+        address indexed pirkejas,
+        uint suma
+    );
 
     // MODIFIERIAI
 
@@ -79,12 +83,12 @@ contract PrekiuPirkimas {
     }
 
     modifier UzsakymasEgzistuoja(uint uzsakymoID) {
+        // tikrinam tokiu būdu (jis tinkamas, nes ir atšauktas užsakymas yra laikomas), nors teor. galima būtų tikrint užsakymų mappingą, bet sudėtinga
         require(
             uzsakymoID > 0 && uzsakymoID < uzsakymoIdSkaitliukas,
             unicode"Užsakymas neegzistuoja"
         );
         _;
-        // tikrinam tokiu būdu (jis tinkamas, nes ir atšauktas užsakymas yra laikomas), nors teor. galima būtų tikrint užsakymų mappingą, bet sudėtinga
     }
 
     // FUNKCIJOS
@@ -116,7 +120,7 @@ contract PrekiuPirkimas {
         uint likutis
     ) external TikPardavejas {
         require(
-            prekesId > 0 && prekesID < prekesIdSkaitliukas,
+            prekesID > 0 && prekesID < prekesIdSkaitliukas,
             unicode"Prekė neegzistuoja"
         );
         require(bytes(pav).length > 0, unicode"Nenurodytas prekės pavadinimas");
@@ -261,29 +265,43 @@ contract PrekiuPirkimas {
         emit UzsakymasAtsauktas(uzsakymoID);
     }
 
-    function igytMokejima() external TikPardavejas {
-        require(busena == Busena.Baigta, unicode"Užsakymas dar nebaigtas");
-        require(sumoketaSuma > 0, unicode"Nėra įgyjamo mokėjimo");
+    // MOKĖJIMO VALDYMO FUNKCIJOS
 
-        uint pasiimtinaSuma = sumoketaSuma;
-        sumoketaSuma = 0; // nunulinam, kad pardavėjas negalėtų darkart pasiimt pinigų
+    function igytMokejima(
+        uint uzsakymoID
+    ) external TikPardavejas UzsakymasEgzistuoja(uzsakymoID) {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
+
+        require(u.busena == Busena.Baigta, unicode"Užsakymas dar nebaigtas");
+        require(u.sumoketaSuma > 0, unicode"Nėra įgyjamo mokėjimo");
+
+        uint pasiimtinaSuma = u.sumoketaSuma;
+        u.sumoketaSuma = 0; // nunulinam, kad pardavėjas negalėtų darkart pasiimt pinigų
 
         (bool arPavyko, ) = payable(pardavejas).call{value: pasiimtinaSuma}("");
         require(arPavyko, unicode"Mokėjimas nepavyko");
 
-        emit MokejimasIvykdytas();
+        emit MokejimasIvykdytas(uzsakymoID, pasiimtinaSuma);
     }
 
-    function grazintMokejima() external TikPirkejas {
-        require(busena == Busena.Atsaukta, unicode"Užsakymas nėra atšauktas");
-        require(sumoketaSuma > 0, unicode"Nėra ką grąžinti");
+    function grazintMokejima(
+        uint uzsakymoID
+    ) external UzsakymasEgzistuoja(uzsakymoID) {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
 
-        uint grazintinaSuma = sumoketaSuma;
-        sumoketaSuma = 0; // nunulinam, kad pirkėjas negalėtų darkart pasgrųžint pinigų
+        require(
+            msg.sender == u.pirkejas,
+            unicode"Tik pirkėjas gali atsiimti lėšas"
+        );
+        require(u.busena == Busena.Atsaukta, unicode"Užsakymas nėra atšauktas");
+        require(u.sumoketaSuma > 0, unicode"Nėra ką grąžinti");
 
-        (bool arPavyko, ) = payable(pirkejas).call{value: grazintinaSuma}("");
+        uint grazintinaSuma = u.sumoketaSuma;
+        u.sumoketaSuma = 0; // nunulinam, kad pirkėjas negalėtų darkart pasgrųžint pinigų
+
+        (bool arPavyko, ) = payable(u.pirkejas).call{value: grazintinaSuma}("");
         require(arPavyko, unicode"Lėšų grąžinimas nepavyko");
 
-        emit GrazinimasIvykdytas(pirkejas, grazintinaSuma);
+        emit GrazinimasIvykdytas(uzsakymoID, u.pirkejas, grazintinaSuma);
     }
 }
