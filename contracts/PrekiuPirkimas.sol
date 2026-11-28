@@ -35,6 +35,9 @@ struct Uzsakymas {
     // terminai
     uint pristatytIki;
     uint patvirtintGavimaIki;
+    // ginčų sprendimo duomenys
+    bytes32 pirkejoIrodymuMaisa; // pačius įrodymus laikyt kontrakte - per brangu
+    bytes32 pardavejoIrodymuMaisa; // dėl to čia laikom tik jų maišas, o pačius įrodymus paliekam išorėj
 }
 
 contract PrekiuPirkimas {
@@ -50,9 +53,12 @@ contract PrekiuPirkimas {
     uint public constant PRISTATYMO_TERMINAS = 10 days;
     uint public constant GAVIMO_PATVIRTINIMO_TERMINAS = 2 days;
 
+    address public gincuTeisejas; // ginčų sprendėjo adresas
+
     // vykdomas diegiant kontraktą blockchainan
-    constructor() {
+    constructor(address _gincuTeisejas) {
         pardavejas = msg.sender;
+        gincuTeisejas = _gincuTeisejas;
     }
 
     // ĮVYKIAI
@@ -84,9 +90,17 @@ contract PrekiuPirkimas {
     modifier TikPardavejas() {
         require(
             msg.sender == pardavejas,
-            unicode"Funkciją gali kviesti tik pardavėjas."
+            unicode"Funkciją gali kviesti tik pardavėjas"
         );
         _; // čia reiškia, kad nuo čia toliau eis modifikuotos fjos kodas (jei viskas ok)
+    }
+
+    modifier TikGincuTeisejas() {
+        require(
+            msg.sender == gincuTeisejas,
+            unicode"Funkciją gali kviesti tik ginčų teisėjas"
+        );
+        _;
     }
 
     modifier UzsakymasEgzistuoja(uint uzsakymoID) {
@@ -354,5 +368,14 @@ contract PrekiuPirkimas {
         require(arPavyko, unicode"Lėšų grąžinimas nepavyko");
 
         emit GrazinimasIvykdytas(uzsakymoID, u.pirkejas, grazintinaSuma);
+    }
+
+    // GINČŲ FUNKCIJOS
+
+    function pradetGinca(
+        uint uzsakymoID,
+        bytes32 irodymuMaisa
+    ) external UzsakymasEgzistuoja(uzsakymoID) {
+        // baigtina
     }
 }
