@@ -21,7 +21,8 @@ enum Busena {
     Patvirtinta,
     Pristatyta, // kurjerio pristatymo patvirtinimas
     Baigta, // kai klientas patvirtina gavimą
-    Atsaukta
+    Atsaukta,
+    Gince
 }
 
 struct Uzsakymas {
@@ -376,6 +377,37 @@ contract PrekiuPirkimas {
         uint uzsakymoID,
         bytes32 irodymuMaisa
     ) external UzsakymasEgzistuoja(uzsakymoID) {
-        // baigtina
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
+
+        require(
+            msg.sender == u.pirkejas,
+            unicode"Ginčą gali pradėti tik pirkėjas"
+        );
+        // vvv ginčai leidžiami tik po kurjerio pristatymo patvirtinimo (iki tol — tai kurjerio atsakomybė)
+        require(u.busena == Busena.Pristatyta, unicode"Negalima būsena");
+        // vvv ginčai leidžiami tik iki gavimo patvirtinimo termino pabaigos (pvz. 2 dienos), po to — užsakymas automatu baigiamas
+        require(
+            block.timestamp < u.patvirtintGavimaIki,
+            unicode"Terminas pasibaigė"
+        );
+        require(irodymuMaisa != bytes32(0), unicode"Nėra pateiktų įrodymų");
+
+        u.pirkejoIrodymuMaisa = irodymuMaisa;
+        u.busena = Busena.Gince;
+    }
+
+    function issprestGinca(
+        uint uzsakymoID,
+        bool arPirkejoNaudai
+    ) external TikGincuTeisejas UzsakymasEgzistuoja(uzsakymoID) {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
+
+        require(u.busena == Busena.Gince, unicode"Nėra vykstančio ginčo");
+
+        if (arPirkejoNaudai) {
+            // baigtina
+        } else {
+            u.busena = Busena.Baigta;
+        }
     }
 }
