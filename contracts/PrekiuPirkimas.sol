@@ -32,6 +32,9 @@ struct Uzsakymas {
     uint sumoketaSuma;
     Busena busena;
     uint sukurimoData;
+    // terminai
+    uint pristatytIki;
+    uint patvirtintGavimaIki;
 }
 
 contract PrekiuPirkimas {
@@ -42,6 +45,10 @@ contract PrekiuPirkimas {
     uint public uzsakymoIdSkaitliukas = 1; // skaičiuosma nuo 1; 0 gali reikšt neesamą įrašą
 
     address public pardavejas; // = kontrakto savininkas
+
+    // užsakymo žingsnių terminų konstantos
+    uint public constant PRISTATYMO_TERMINAS = 10 days;
+    uint public constant GAVIMO_PATVIRTINIMO_TERMINAS = 2 days;
 
     // vykdomas diegiant kontraktą blockchainan
     constructor() {
@@ -207,6 +214,7 @@ contract PrekiuPirkimas {
 
         u.kurjeris = kurjeris;
         u.busena = Busena.Patvirtinta;
+        u.pristatytIki = block.timestamp + PRISTATYMO_TERMINAS;
 
         emit UzsakymasPatvirtintas(uzsakymoID, kurjeris);
     }
@@ -223,6 +231,7 @@ contract PrekiuPirkimas {
         require(u.busena == Busena.Patvirtinta, unicode"Negalima būsena");
 
         u.busena = Busena.Pristatyta;
+        u.patvirtintGavimaIki = block.timestamp + GAVIMO_PATVIRTINIMO_TERMINAS;
 
         emit PristatymasPatvirtintas(uzsakymoID);
     }
@@ -265,7 +274,49 @@ contract PrekiuPirkimas {
         emit UzsakymasAtsauktas(uzsakymoID);
     }
 
-    // MOKĖJIMO VALDYMO FUNKCIJOS
+    function atsauktNepristatytaUzsakyma(
+        uint uzsakymoID
+    ) external UzsakymasEgzistuoja(uzsakymoID) {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
+
+        require(msg.sender == u.pirkejas, unicode"Tik pirkėjas gali atšaukti");
+        require(
+            u.busena == Busena.Patvirtinta,
+            unicode"Negalima užsakymo būsena"
+        );
+        require(
+            block.timestamp >= u.pristatytIki,
+            unicode"Pristatymo terminas dar nepasibaigė"
+        );
+
+        // nietwartinnamai perdāsan līkins, beggi stans perdāsans jāu niturrimai
+
+        u.busena = Busena.Atsaukta;
+
+        emit UzsakymasAtsauktas(uzsakymoID);
+    }
+
+    // jeigu pirkėjas nepatvirtino gavimo per terminą
+    function uzbaigtPasibaigusGavimoPatvirtinimoTerminui(
+        uint uzsakymoID
+    ) external UzsakymasEgzistuoja(uzsakymoID) {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
+
+        require(
+            u.busena == Busena.Pristatyta,
+            unicode"Negalima užsakymo būsena"
+        );
+        require(
+            block.timestamp >= u.patvirtintGavimaIki,
+            unicode"Gavimo patvirtinimo terminas dar nesibaigė"
+        );
+
+        u.busena = Busena.Baigta;
+
+        emit UzsakymasUzbaigtas(uzsakymoID);
+    }
+
+    // MOKĖJIMO VALDYMO FUNKCIJOS (stans wakē subs zmūnents (perdāiniks/kāupants))
 
     function igytMokejima(
         uint uzsakymoID
