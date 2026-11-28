@@ -62,9 +62,9 @@ contract PrekiuPirkimas {
         uint indexed uzsakymoID,
         address indexed kurjeris
     );
-    event PristatymasPatvirtintas();
-    event UzsakymasUzbaigtas();
-    event UzsakymasAtsauktas();
+    event PristatymasPatvirtintas(uint indexed uzsakymoID);
+    event UzsakymasUzbaigtas(uint indexed uzsakymoID);
+    event UzsakymasAtsauktas(uint indexed uzsakymoID);
     event MokejimasIvykdytas();
     event GrazinimasIvykdytas(address indexed pirkejas, uint suma);
 
@@ -83,6 +83,7 @@ contract PrekiuPirkimas {
             uzsakymoID > 0 && uzsakymoID < uzsakymoIdSkaitliukas,
             unicode"Užsakymas neegzistuoja"
         );
+        _;
         // tikrinam tokiu būdu (jis tinkamas, nes ir atšauktas užsakymas yra laikomas), nors teor. galima būtų tikrint užsakymų mappingą, bet sudėtinga
     }
 
@@ -206,28 +207,58 @@ contract PrekiuPirkimas {
         emit UzsakymasPatvirtintas(uzsakymoID, kurjeris);
     }
 
-    function patvirtintPristatyma() external TikKurjeris {
-        require(busena == Busena.Patvirtinta, unicode"Negalima būsena");
+    function patvirtintPristatyma(
+        uint uzsakymoID
+    ) external UzsakymasEgzistuoja(uzsakymoID) {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
 
-        busena = Busena.Pristatyta;
+        require(
+            msg.sender == u.kurjeris,
+            unicode"Tik kurjeris gali patvirtinti pristatymą"
+        );
+        require(u.busena == Busena.Patvirtinta, unicode"Negalima būsena");
 
-        emit PristatymasPatvirtintas();
+        u.busena = Busena.Pristatyta;
+
+        emit PristatymasPatvirtintas(uzsakymoID);
     }
 
-    function patvirtintGavima() external TikPirkejas {
-        require(busena == Busena.Pristatyta, unicode"Prekė nepristatyta");
+    function patvirtintGavima(
+        uint uzsakymoID
+    ) external UzsakymasEgzistuoja(uzsakymoID) {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
 
-        busena = Busena.Baigta;
+        require(
+            msg.sender == u.pirkejas,
+            unicode"Tik pirkėjas gali patvirtinti gavimą"
+        );
+        require(u.busena == Busena.Pristatyta, unicode"Prekės nepristatytos");
 
-        emit UzsakymasUzbaigtas();
+        u.busena = Busena.Baigta;
+
+        emit UzsakymasUzbaigtas(uzsakymoID);
     }
 
-    function atsauktUzsakyma() external TikPirkejas /** o pardavėjas? */ {
-        require(busena == Busena.Uzsakyta, unicode"Negalima atšaukti užsakymo");
+    function atsauktUzsakyma(
+        uint uzsakymoID
+    ) external UzsakymasEgzistuoja(uzsakymoID) {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
 
-        busena = Busena.Atsaukta;
+        require(msg.sender == u.pirkejas, unicode"Tik pirkėjas gali atšaukti");
+        require(
+            u.busena == Busena.Uzsakyta,
+            unicode"Negalima atšaukti užsakymo"
+        );
 
-        emit UzsakymasAtsauktas();
+        // grąžinam atšauktino užsakymo prekių likučius (atrezervuojam)
+        for (uint i = 0; i < u.pozicijos.length; i++) {
+            Pozicija storage p = u.pozicijos[i];
+            prekes[p.prekesID].likutis += p.kiekis;
+        }
+
+        u.busena = Busena.Atsaukta;
+
+        emit UzsakymasAtsauktas(uzsakymoID);
     }
 
     function igytMokejima() external TikPardavejas {
