@@ -415,4 +415,56 @@ contract PrekiuPirkimas {
             u.busena = Busena.Baigta;
         }
     }
+
+    // ========== DUOMENŲ GAVIMO FUNKCIJOS
+
+    function gautUzsakymoDuomenis(
+        uint uzsakymoID
+    )
+        external
+        view
+        UzsakymasEgzistuoja(uzsakymoID)
+        returns (
+            address pirkejas,
+            address kurjeris,
+            uint suma, // bendra užsakymo suma
+            uint sumoketaSuma,
+            Busena busena,
+            uint sukurimoData,
+            // terminai
+            uint pristatytIki,
+            uint patvirtintGavimaIki,
+            // ginčų sprendimo duomenys
+            bytes32 pirkejoIrodymuMaisa,
+            bytes32 pardavejoIrodymuMaisa,
+            uint pozicijuSk // pačių pozicijų šia funkcija negrąžinam, tik jų sk.
+        )
+    {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
+
+        return (
+            u.pirkejas,
+            u.kurjeris,
+            u.suma,
+            u.sumoketaSuma,
+            u.busena,
+            u.sukurimoData,
+            u.pristatytIki,
+            u.patvirtintGavimaIki,
+            u.pirkejoIrodymuMaisa,
+            u.pardavejoIrodymuMaisa,
+            u.pozicijos.length
+        );
+    }
+
+    function gautUzsakymoPozicijas(
+        uint uzsakymoID
+    )
+        external
+        view
+        UzsakymasEgzistuoja(uzsakymoID)
+        returns (Pozicija[] memory)
+    {
+        return uzsakymai[uzsakymoID].pozicijos;
+    }
 }
