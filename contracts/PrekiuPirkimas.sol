@@ -16,7 +16,6 @@ struct Pozicija {
 
 // užsakymo būsena
 enum Busena {
-    Neuzsakyta,
     Uzsakyta,
     Patvirtinta,
     Pristatyta, // kurjerio pristatymo patvirtinimas
@@ -322,7 +321,7 @@ contract PrekiuPirkimas {
     // jeigu pirkėjas nepatvirtino gavimo per terminą
     function uzbaigtPasibaigusGavimoPatvirtinimoTerminui(
         uint uzsakymoID
-    ) external UzsakymasEgzistuoja(uzsakymoID) {
+    ) external TikPardavejas UzsakymasEgzistuoja(uzsakymoID) {
         Uzsakymas storage u = uzsakymai[uzsakymoID];
 
         require(
