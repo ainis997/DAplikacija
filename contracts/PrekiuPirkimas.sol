@@ -22,7 +22,8 @@ enum Busena {
     Pristatyta, // kurjerio pristatymo patvirtinimas
     Baigta, // kai klientas patvirtina gavimą
     Atsaukta,
-    Gince
+    Gince,
+    GincasPirkejoNaudai // atskira būsena, kuriai atsiradus pirkėjas gali atgaut pinigus, bet pardavėjas prekių neatgauna (sk. nei Atsaukta)
 }
 
 struct Uzsakymas {
@@ -359,7 +360,11 @@ contract PrekiuPirkimas {
             msg.sender == u.pirkejas,
             unicode"Tik pirkėjas gali atsiimti lėšas"
         );
-        require(u.busena == Busena.Atsaukta, unicode"Užsakymas nėra atšauktas");
+        require(
+            u.busena == Busena.Atsaukta ||
+                u.busena == Busena.GincasPirkejoNaudai, // jei ginčą laimėjo pirkėjas, gali susigrąžint pinigus
+            unicode"Susigrąžinti pinigų negalima"
+        );
         require(u.sumoketaSuma > 0, unicode"Nėra ką grąžinti");
 
         uint grazintinaSuma = u.sumoketaSuma;
@@ -405,7 +410,7 @@ contract PrekiuPirkimas {
         require(u.busena == Busena.Gince, unicode"Nėra vykstančio ginčo");
 
         if (arPirkejoNaudai) {
-            // baigtina
+            u.busena = Busena.GincasPirkejoNaudai; // naudojam spec būseną (kitos esamos netinka)
         } else {
             u.busena = Busena.Baigta;
         }
