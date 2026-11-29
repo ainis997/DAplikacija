@@ -87,6 +87,13 @@ contract PrekiuPirkimas {
         uint suma
     );
 
+    event GincasPradetas(
+        uint indexed uzsakymoID,
+        address indexed pirkejas,
+        bytes32 irodymuMaisa
+    );
+    event GincasIssprestas(uint indexed uzsakymoID, bool arPirkejoNaudai);
+
     // MODIFIERIAI
 
     modifier TikPardavejas() {
@@ -399,6 +406,25 @@ contract PrekiuPirkimas {
 
         u.pirkejoIrodymuMaisa = irodymuMaisa;
         u.busena = Busena.Gince;
+
+        emit GincasPradetas(uzsakymoID, u.pirkejas, irodymuMaisa);
+    }
+
+    // pirkėjo įrodymų maiša pateikiama pradedant ginčą
+    function pateiktPardavejoIrodymuMaisa(
+        uint uzsakymoID,
+        bytes32 irodymuMaisa
+    ) external TikPardavejas UzsakymasEgzistuoja(uzsakymoID) {
+        Uzsakymas storage u = uzsakymai[uzsakymoID];
+
+        require(u.busena == Busena.Gince, unicode"Nėra vykstančio ginčo");
+        require(irodymuMaisa != bytes32(0), unicode"Nėra pateiktų įrodymų");
+        require(
+            u.pardavejoIrodymuMaisa == bytes32(0),
+            unicode"Pardavėjo įrodymai jau pateikti"
+        );
+
+        u.pardavejoIrodymuMaisa = irodymuMaisa;
     }
 
     function issprestGinca(
@@ -414,6 +440,8 @@ contract PrekiuPirkimas {
         } else {
             u.busena = Busena.Baigta;
         }
+
+        emit GincasIssprestas(uzsakymoID, arPirkejoNaudai);
     }
 
     // ========== DUOMENŲ GAVIMO FUNKCIJOS
