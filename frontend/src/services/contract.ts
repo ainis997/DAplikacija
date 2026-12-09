@@ -1,0 +1,33 @@
+// metamask prisijungimo funkcija
+
+import { BrowserProvider, Contract } from "ethers"; // BrowserProvider klasė gaubia window.ethereum objektą (mum jo reiks bendravimui su metamask)
+import deployment from "../contracts/deployment.json";  // importinam jsoną su kontrakto deploymento duomenim (adresu ir abi)
+
+export async function prijungtPinigine() {
+
+    if (!window.ethereum) {
+        throw new Error("MetaMask piniginė nerasta.");
+    }
+
+    // sukuria ethers.js provider
+    const provider = new BrowserProvider(window.ethereum);
+
+    // paprašo naudotojo leidimo prisijungt
+    await provider.send("eth_requestAccounts", []);
+
+    // nuskaito tinklą
+    const network = await provider.getNetwork();
+
+    const signer = await provider.getSigner();
+
+    const account = await signer.getAddress();
+
+    // sukuria smart contracto objektą
+    const contract = new Contract(
+        deployment.address,
+        deployment.address,
+        signer
+    );
+
+    return { provider, signer, contract, account, chainId: network.chainId };
+}

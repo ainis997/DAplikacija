@@ -1,0 +1,663 @@
+{
+  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_gincuTeisejas",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "arPirkejoNaudai",
+          "type": "bool"
+        }
+      ],
+      "name": "GincasIssprestas",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "pirkejas",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "irodymuMaisa",
+          "type": "bytes32"
+        }
+      ],
+      "name": "GincasPradetas",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "pirkejas",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "suma",
+          "type": "uint256"
+        }
+      ],
+      "name": "GrazinimasIvykdytas",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "suma",
+          "type": "uint256"
+        }
+      ],
+      "name": "MokejimasIvykdytas",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "prekesID",
+          "type": "uint256"
+        }
+      ],
+      "name": "PrekeAtnaujinta",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "prekesID",
+          "type": "uint256"
+        }
+      ],
+      "name": "PrekePrideta",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "PristatymasPatvirtintas",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "UzsakymasAtsauktas",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "kurjeris",
+          "type": "address"
+        }
+      ],
+      "name": "UzsakymasPatvirtintas",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "pirkejas",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "suma",
+          "type": "uint256"
+        }
+      ],
+      "name": "UzsakymasSukurtas",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "UzsakymasUzbaigtas",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "GAVIMO_PATVIRTINIMO_TERMINAS",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "PRISTATYMO_TERMINAS",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "prekesID",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "pav",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "kaina",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "likutis",
+          "type": "uint256"
+        }
+      ],
+      "name": "atnaujintPreke",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "atsauktNepristatytaUzsakyma",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "atsauktUzsakyma",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "gautUzsakymoDuomenis",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "pirkejas",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "kurjeris",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "suma",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "sumoketaSuma",
+          "type": "uint256"
+        },
+        {
+          "internalType": "enum Busena",
+          "name": "busena",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint256",
+          "name": "sukurimoData",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "pristatytIki",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "patvirtintGavimaIki",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "pirkejoIrodymuMaisa",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "pardavejoIrodymuMaisa",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "pozicijuSk",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "gautUzsakymoPozicijas",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "prekesID",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "kiekis",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "vntKaina",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct Pozicija[]",
+          "name": "",
+          "type": "tuple[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "gincuTeisejas",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "grazintMokejima",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "igytMokejima",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "arPirkejoNaudai",
+          "type": "bool"
+        }
+      ],
+      "name": "issprestGinca",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "pardavejas",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "irodymuMaisa",
+          "type": "bytes32"
+        }
+      ],
+      "name": "pateiktPardavejoIrodymuMaisa",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "patvirtintGavima",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "patvirtintPristatyma",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "kurjeris",
+          "type": "address"
+        }
+      ],
+      "name": "patvirtintUzsakyma",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256[]",
+          "name": "prekiuID",
+          "type": "uint256[]"
+        },
+        {
+          "internalType": "uint256[]",
+          "name": "kiekiai",
+          "type": "uint256[]"
+        }
+      ],
+      "name": "pirktPrekes",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "irodymuMaisa",
+          "type": "bytes32"
+        }
+      ],
+      "name": "pradetGinca",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "prekes",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "pav",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "kaina",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "likutis",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "prekesIdSkaitliukas",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "pav",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "kaina",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "likutis",
+          "type": "uint256"
+        }
+      ],
+      "name": "pridetPreke",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "uzsakymoID",
+          "type": "uint256"
+        }
+      ],
+      "name": "uzbaigtPasibaigusGavimoPatvirtinimoTerminui",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "uzsakymoIdSkaitliukas",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ]
+}
