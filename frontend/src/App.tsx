@@ -13,47 +13,6 @@ function App() {
   const [kontraktas, setKontraktas] = useState<any>(null);
   const [klaida, setKlaida] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!window.ethereum) return;
-
-    const valdytAccountoPasikeitima = () => {
-      void atnaujintPinigine();
-    }
-
-    const valdytGrandinesPasikeitima = () => {
-      // perkraunam psl, iš naujo įvertinsim aktyvųjį tinklą
-      window.location.reload();
-    }
-
-    window.ethereum.on(
-      "accountsChanged",
-      valdytAccountoPasikeitima
-    );
-
-    window.ethereum.on(
-      "chainChanged",
-      valdytGrandinesPasikeitima
-    );
-
-    return () => {
-      window.ethereum.removeListener(
-        "accountsChanged",
-        valdytAccountoPasikeitima
-      );
-
-      window.ethereum.removeListener(
-        "chainChanged",
-        valdytGrandinesPasikeitima
-      );
-    }
-  })
-
-  return (
-    <>
-      <Header account={accountas} chainId={grandinesId} onConnect={prijungtPinigine} />
-    </>
-  )
-
   async function atnaujintPinigine(arLeistPrieiga = false) {
     if (!window.ethereum) {
         setAccountas(null);
@@ -106,6 +65,42 @@ function App() {
       setKlaida("Nepavyko prisijungti prie MetaMask.");
     }
   }
+
+  useEffect(() => {
+    if (!window.ethereum) return;
+
+    void atnaujintPinigine(false);
+
+    const valdytAccountoPasikeitima = () => {
+      atnaujintPinigine();
+    }
+
+    const valdytGrandinesPasikeitima = () => {
+      // perkraunam psl, iš naujo įvertinsim aktyvųjį tinklą
+      window.location.reload();
+    }
+
+    window.ethereum.on("accountsChanged", valdytAccountoPasikeitima);
+    window.ethereum.on("chainChanged", valdytGrandinesPasikeitima);
+
+    return () => {
+      window.ethereum.removeListener("accountsChanged", valdytAccountoPasikeitima);
+      window.ethereum.removeListener("chainChanged", valdytGrandinesPasikeitima);
+    }
+  }, []);
+
+  return (
+    <>
+      <Header
+        account={accountas}
+        chainId={grandinesId}
+        onConnect={() => {
+          atnaujintPinigine(true);
+        }} />
+    </>
+  )
+
+  
 }
 
 export default App

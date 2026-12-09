@@ -27,7 +27,7 @@ export async function prijungtPinigine() {
     // sukuria smart contracto objektą
     const contract = new Contract(
         deployment.address,
-        deployment.address,
+        deployment.abi,
         signer
     );
 
