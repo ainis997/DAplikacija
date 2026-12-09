@@ -3,6 +3,8 @@
 import { BrowserProvider, Contract } from "ethers"; // BrowserProvider klasė gaubia window.ethereum objektą (mum jo reiks bendravimui su metamask)
 import deployment from "../contracts/deployment.json";  // importinam jsoną su kontrakto deploymento duomenim (adresu ir abi)
 
+export const LOKALIOS_GRANDINES_ID = 31337n;
+
 export async function prijungtPinigine() {
 
     if (!window.ethereum) {
