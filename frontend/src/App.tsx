@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import './App.css'
 import Header from './components/Header'
 import { BrowserProvider, Contract } from 'ethers';
-import { LOKALIOS_GRANDINES_ID, prijungtPinigine } from './services/contract';
+import { gautKontrakta, LOKALIOS_GRANDINES_ID, prijungtPinigine } from './services/contract';
 import deployment from "./contracts/deployment.json";  // importinam jsoną su kontrakto deploymento duomenim (adresu ir abi)
 import type { Preke, Uzsakymas } from './types/tipai';
 
@@ -40,62 +40,57 @@ function App() {
 
   const arTeisingasTinklas = grandinesId === LOKALIOS_GRANDINES_ID;
 
-  const canWrite =  // valdys leidimus UI'uj, pačioj sutarty valdo patikros jos kode
+  const arGaliVykdytTx =  // nurodo ar gali dbr vykdyt transakcijas kontrakte, valdys leidimus UI'uj, pačioj sutarty valdo patikros jos kode
     !!accountas &&    // prijungta MetaMask paskyra
     arTeisingasTinklas && // pasirinktas tinkamas tinklas (HardHat Local)
     !!kontraktas &&  // 
     !arDbrVykdomaTx;  // ar dabar vykdoma tam tikra transakcija
 
-  async function atnaujintPinigine(arLeistPrieiga = false) {
+  async function atnaujintPinigine(requestAccess = false) {
+
     if (!window.ethereum) {
-        setAccountas(null);
-        setKontraktas(null);
-        setKlaida("MetaMask nerastas.");
-        return;
+      setAccountas(null);
+      setProvideris(null);
+      setKontraktas(null);
+      setGrandinesId(null);
+      setKlaida("MetaMask nerasta.");
+      return;
     }
 
-    try {
-      const provideris = new BrowserProvider(window.ethereum);
-      
-      // parenkam naudosimą MetaMask metodą
-      const metodas = arLeistPrieiga
-        ? "eth_requestAccounts" // kai vartotojas paspaudžia prisijungimo mygtuką
-        : "eth_accounts"; // kai norim patikrint ar paskyra jau buvo suteikus prieiga, nerodant naujo prisjungimo lango
+    const browserProvideris = new BrowserProvider(window.ethereum);
 
-      const accountai: string[] = await provideris.send(metodas, []);
-      const tinklas = await provideris.getNetwork();
+    const accountai = await browserProvideris.send(
+      requestAccess ? "eth_requestAccounts" : "eth_accounts",
+      []
+    ) as string[];
 
-      setGrandinesId(tinklas.chainId);
+    const tinklas = await browserProvideris.getNetwork();
 
-      if (accountai.length === 0) {
-        setAccountas(null);
-        setKontraktas(null);
-        return;
-      }
+    const esamosGrandinesId = BigInt(tinklas.chainId);
 
-      const aktyvusisAccountas = accountai[0];
+    setProvideris(browserProvideris);
+    setGrandinesId(esamosGrandinesId);
+    setAccountas(accountai[0] ?? null);
 
-      setAccountas(aktyvusisAccountas);
-
-      if (tinklas.chainId !== LOKALIOS_GRANDINES_ID) {
-        setKontraktas(null);
-        setKlaida("Prisijunkite prie Hardhat Local tinklo.");
-        return;
-      }
-
-      const signeris = await provideris.getSigner(aktyvusisAccountas);
-
-      const naujasKontraktas = new Contract(
-        deployment.address,
-        deployment.abi,
-        signeris
+    if (accountai.length > 0 && esamosGrandinesId === LOKALIOS_GRANDINES_ID) {
+      const signeris = await browserProvideris.getSigner(
+        accountai[0]
       );
-
-      setKontraktas(naujasKontraktas);
-      setKlaida(null);
+      setKontraktas(gautKontrakta(signeris));
     }
-    catch (error) {
-      setKlaida("Nepavyko prisijungti prie MetaMask.");
+    else {
+      setKontraktas(null);
+    }
+
+    setKlaida(null);
+  }
+
+  async function prijungtPinigine() {
+    try {
+      await atnaujintPinigine(true);
+    }
+    catch (err) {
+      setKlaida(err);
     }
   }
 
