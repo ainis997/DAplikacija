@@ -8,17 +8,23 @@ import type { Preke, Uzsakymas } from './types/tipai';
 
 function App() {
 
-  // MetaMask / piniginės būsenos
+  // MetaMask / piniginės duomenys
 
-  const [provideris, setProvideris] = useState<BrowserProvider | null>(null);
+  // ethers.js objektas, leidžiantis prisjungt prie blockchain tinklo ir skaityt jo duomenis
+  const [provideris, setProvideris] =
+    useState<BrowserProvider | null>(null);
 
-  const [writeContract, setWriteContract] = useState<Contract | null>(null);
+  // objektas, su kuriuo signeris galės sąveikaut su kontraktu (t.y. ale pats kontraktas)
+  const [kontraktas, setKontraktas] =
+    useState<Contract | null>(null);
 
-  const [accountas, setAccountas] = useState<string | null>(null);
+  const [accountas, setAccountas] =
+    useState<string | null>(null);
 
-  const [grandinesId, setGrandinesId] = useState<bigint | null>(null);
+  const [grandinesId, setGrandinesId] =
+    useState<bigint | null>(null);
 
-  // išmaniosios sutarties duomenys
+  // smart kontrakto duomenys
 
   const [pardavejas, setPardavejas] = useState("");
   const [gincuTeisejas, setGincuTeisejas] = useState("");
@@ -29,6 +35,16 @@ function App() {
   // UI būsenos
 
   const [klaida, setKlaida] = useState<string | null>(null);
+
+  const [arDbrVykdomaTx, setArDbrVykdomaTx] = useState(false);  // jeigu true, tai UI laikinai išjungs atitinkamus mygtukus
+
+  const arTeisingasTinklas = grandinesId === LOKALIOS_GRANDINES_ID;
+
+  const canWrite =  // valdys leidimus UI'uj, pačioj sutarty valdo patikros jos kode
+    !!accountas &&    // prijungta MetaMask paskyra
+    arTeisingasTinklas && // pasirinktas tinkamas tinklas (HardHat Local)
+    !!kontraktas &&  // 
+    !arDbrVykdomaTx;  // ar dabar vykdoma tam tikra transakcija
 
   async function atnaujintPinigine(arLeistPrieiga = false) {
     if (!window.ethereum) {
