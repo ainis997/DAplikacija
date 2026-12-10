@@ -8,8 +8,8 @@ interface UzsakymoKortaProps {
   accountas: string | null;
   pardavejas: string;
   gincuTeisejas: string;
-  busy: boolean;
-  execute: (
+  arGaliVykdytTx: boolean;
+  vykdytTx: (
     label: string,
     method: string,
     args?: any[]
@@ -21,8 +21,8 @@ export function UzsakymoKorta({
   accountas,
   pardavejas,
   gincuTeisejas,
-  busy,
-  execute
+  arGaliVykdytTx,
+  vykdytTx  // funkcija
 } : UzsakymoKortaProps) {
   const [kurjerioAdresas, setKurjerioAdresas] = useState("");
   const [irodymuHash, setIrodymuHash] = useState("");
@@ -66,7 +66,7 @@ export function UzsakymoKorta({
       return;
     }
 
-    void execute(
+    void vykdytTx(
       "Užsakymo patvirtinimas",
       "patvirtintUzsakyma",
       [uzsakymas.id, kurjerioAdresas]
@@ -83,7 +83,7 @@ export function UzsakymoKorta({
       return;
     }
 
-    void execute(
+    void vykdytTx(
       "Ginčo pradėjimas",
       "pradetGinca",
       [uzsakymas.id, irodymuHash]
@@ -157,7 +157,7 @@ export function UzsakymoKorta({
             placeholder="Kurjerio Ethereum adresas"
           />
 
-          <button disabled={busy}>
+          <button disabled={!arGaliVykdytTx}>
             Patvirtinti užsakymą
           </button>
         </form>
@@ -167,9 +167,9 @@ export function UzsakymoKorta({
 
       {arPirkejas && uzsakymas.statusas === 1 && (
         <button
-          disabled={busy}
+          disabled={!arGaliVykdytTx}
           onClick={() =>
-            void execute(
+            void vykdytTx(
               "Užsakymo atšaukimas",
               "atsauktiUzsakyma",
               [uzsakymas.id]
@@ -184,9 +184,9 @@ export function UzsakymoKorta({
 
       {arKurjeris && uzsakymas.statusas === 2 && (
         <button
-          disabled={busy}
+          disabled={!arGaliVykdytTx}
           onClick={() =>
-            void execute(
+            void vykdytTx(
               "Pristatymo patvirtinimas",
               "patvirtintPristatyma",
               [uzsakymas.id]
@@ -202,9 +202,9 @@ export function UzsakymoKorta({
       {arPirkejas && uzsakymas.statusas === 3 && (
         <>
           <button
-            disabled={busy}
+            disabled={!arGaliVykdytTx}
             onClick={() =>
-              void execute(
+              void vykdytTx(
                 "Prekių gavimo patvirtinimas",
                 "patvirtintGavima",
                 [uzsakymas.id]
@@ -223,7 +223,7 @@ export function UzsakymoKorta({
               placeholder="Įrodymų maiša (bytes32)"
             />
 
-            <button disabled={busy}>
+            <button disabled={!arGaliVykdytTx}>
               Pradėti ginčą
             </button>
           </form>
@@ -236,9 +236,9 @@ export function UzsakymoKorta({
         uzsakymas.statusas === 2 &&
         arPristatymasPavelavo && (
           <button
-            disabled={busy}
+            disabled={!arGaliVykdytTx}
             onClick={() =>
-              void execute(
+              void vykdytTx(
                 "Nepristatyto užsakymo atšaukimas",
                 "atsauktiNepristatytaUzsakyma",
                 [uzsakymas.id]
@@ -253,9 +253,9 @@ export function UzsakymoKorta({
 
       {uzsakymas.statusas === 3 && arPatvirtinimasPavelavo && (
         <button
-          disabled={busy}
+          disabled={!arGaliVykdytTx}
           onClick={() =>
-            void execute(
+            void vykdytTx(
               "Užsakymo užbaigimas pasibaigus terminui",
               "uzbaigtPasibaigusGavimoPatvirtinimoTerminui",
               [uzsakymas.id]
@@ -272,9 +272,9 @@ export function UzsakymoKorta({
         uzsakymas.statusas === 4 &&
         uzsakymas.escrow > 0n && (
           <button
-            disabled={busy}
+            disabled={!arGaliVykdytTx}
             onClick={() =>
-              void execute(
+              void vykdytTx(
                 "Mokėjimo gavimas",
                 "igytMokejima",
                 [uzsakymas.id]
@@ -291,9 +291,9 @@ export function UzsakymoKorta({
         (uzsakymas.statusas === 5 || uzsakymas.statusas === 7) &&
         uzsakymas.escrow > 0n && (
           <button
-            disabled={busy}
+            disabled={!arGaliVykdytTx}
             onClick={() =>
-              void execute(
+              void vykdytTx(
                 "Mokėjimo grąžinimas",
                 "grazintMokejima",
                 [uzsakymas.id]
@@ -311,9 +311,9 @@ export function UzsakymoKorta({
           <h4>Ginčo sprendimas</h4>
 
           <button
-            disabled={busy}
+            disabled={!arGaliVykdytTx}
             onClick={() =>
-              void execute(
+              void vykdytTx(
                 "Ginčas išspręstas pirkėjo naudai",
                 "issprestGinca",
                 [uzsakymas.id, true]
@@ -324,9 +324,9 @@ export function UzsakymoKorta({
           </button>
 
           <button
-            disabled={busy}
+            disabled={!arGaliVykdytTx}
             onClick={() =>
-              void execute(
+              void vykdytTx(
                 "Ginčas išspręstas pardavėjo naudai",
                 "issprestGinca",
                 [uzsakymas.id, false]

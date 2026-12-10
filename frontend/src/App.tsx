@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'r
 import './App.css'
 import Header from './components/Header'
 import { BrowserProvider, Contract, parseEther } from 'ethers';
-import { gautKontrakta, LOKALIOS_GRANDINES_ID } from './services/contract';
+import { gautKontrakta, KONTRAKTO_ADRESAS, LOKALIOS_GRANDINES_ID } from './services/contract';
 import type { Preke, Uzsakymas } from './types/tipai';
-import { gautKlaidosTeksta } from './services/pagalb';
+import { arTasPatsAdresas, gautKlaidosTeksta } from './services/pagalb';
+import { PrekesKorta } from './components/PrekesKorta';
+import { UzsakymoKorta } from './components/UzsakymoKorta';
 
 function App() {
 
@@ -398,6 +400,136 @@ function App() {
         arTeisingasTinklas={arTeisingasTinklas}
         prijungtPinigineFja={prijungtPinigine}
         pakeistTinklaFja={pakeistTinkla} />
+
+        {txBusena && (
+          <div className="message">
+            {txBusena}
+          </div>
+        )}
+
+        {!arTeisingasTinklas && (
+          <div className="warning">
+            Prijunk MetaMask prie Hardhat Local tinklo,
+            kad galėtum naudotis aplikacija.
+          </div>
+        )}
+
+        <hr />
+
+        <section>
+          <h2>Sutarties informacija</h2>
+          <p>
+            Sutarties adresas: {KONTRAKTO_ADRESAS}
+          </p>
+          <p>
+            Pardavėjas: {pardavejas || "–"}
+          </p>
+          <p>
+            Ginčų teisėjas: {gincuTeisejas || "–"}
+          </p>
+        </section>
+
+        {/* PREKIŲ SĄRAŠAS */}
+
+        <section>
+          <h2>Prekės</h2>
+          <div className="grid">
+            {prekes.map((preke) => (
+              <PrekesKorta
+                key={preke.id}
+                preke={preke}
+                canWrite={arGaliVykdytTx}
+                onBuy={pirktPreke}
+              />
+            ))}
+          </div>
+          {prekes.length === 0 && (
+            <p>Prekių nėra.</p>
+          )}
+        </section>
+
+        {/* NAUJOS PREKĖS PRIDĖJIMAS */}
+
+        {accountas &&
+          pardavejas &&
+          arTasPatsAdresas(accountas, pardavejas) && (
+            <section className="panel">
+              <h2>Pridėti naują prekę</h2>
+
+              <form onSubmit={pridetPreke}>
+
+                <label>
+                  Pavadinimas
+                  <input
+                    value={naujosPrekesPav}
+                    onChange={(e) =>
+                      setNaujosPrekesPav(e.target.value)
+                    }
+                  />
+                </label>
+                <br />
+                <label>
+                  Kaina (ETH)
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    value={naujosPrekesKaina}
+                    onChange={(e) =>
+                      setNaujosPrekesKaina(e.target.value)
+                    }
+                  />
+                </label>
+                <br />
+                <label>
+                  Kiekis
+                  <input
+                    type="number"
+                    min="1"
+                    value={naujosPrekesLikutis}
+                    onChange={(e) =>
+                      setNaujosPrekesLikutis(e.target.value)
+                    }
+                  />
+                </label>
+                <br />
+                <button disabled={!arGaliVykdytTx}>
+                  Pridėti prekę
+                </button>
+
+              </form>
+            </section>
+          )}
+
+        <hr />
+
+        {/* UŽSAKYMŲ SĄRAŠAS */}
+
+        <section>
+          <h2>Užsakymai</h2>
+
+          {uzsakymai.map((uzsakymas) => (
+            <UzsakymoKorta
+              key={uzsakymas.id}
+              uzsakymas={uzsakymas}
+              accountas={accountas}
+              pardavejas={pardavejas}
+              gincuTeisejas={gincuTeisejas}
+              arGaliVykdytTx={arGaliVykdytTx}
+              vykdytTx={vykdytTx}
+            />
+          ))}
+
+          {uzsakymai.length === 0 && (
+            <p>Užsakymų nėra.</p>
+          )}
+        </section>
+
+        <footer>
+          <p>
+            Prekių pirkimo ir pristatymo DApp
+          </p>
+        </footer>
 
     </>
   )
