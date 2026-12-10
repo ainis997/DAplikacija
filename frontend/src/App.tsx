@@ -407,6 +407,12 @@ function App() {
           </div>
         )}
 
+        {klaida && (
+          <div className="error" role="alert">
+            {klaida}
+          </div>
+        )}
+
         {!arTeisingasTinklas && (
           <div className="warning">
             Prijunk MetaMask prie Hardhat Local tinklo,

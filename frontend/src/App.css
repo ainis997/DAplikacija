@@ -17,6 +17,15 @@
   }
 }
 
+.error {
+  color: #b00020;
+  background: #fde7e9;
+  border: 1px solid #b00020;
+  border-radius: 5px;
+  padding: 10px;
+  margin-bottom: 16px;
+}
+
 .hero {
   position: relative;
 

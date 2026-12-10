@@ -39,6 +39,16 @@ export function gautKlaidosTeksta(error: unknown): string {
     return "Transakcija buvo atmesta MetaMask piniginėje.";
   }
 
+  const rpcPranesimas = e?.data?.message;
+
+  if (typeof rpcPranesimas === "string") {
+    const revertavimoPriezastis = rpcPranesimas.match(
+      /reverted with reason string '(.+)'$/
+    );
+
+    return revertavimoPriezastis?.[1] ?? rpcPranesimas;
+  }
+
   if (
     e?.code === -32603 &&
     typeof e?.message === "string" &&
