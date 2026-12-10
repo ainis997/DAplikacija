@@ -94,28 +94,43 @@ function App() {
     }
   }
 
+  // MetaMask paskyros / tinklo valdiklis (automat. stebėjimas)
+
   useEffect(() => {
-    if (!window.ethereum) return;
+    const ethereum = window.ethereum;
 
-    void atnaujintPinigine(false);
+    atnaujintPinigine(false).catch((err) => {
+      setKlaida(err);
+    });
 
-    const valdytAccountoPasikeitima = () => {
-      atnaujintPinigine();
-    }
+    if (!ethereum) return;
 
-    const valdytGrandinesPasikeitima = () => {
-      // perkraunam psl, iš naujo įvertinsim aktyvųjį tinklą
-      window.location.reload();
-    }
+    const pasikeitusPaskyrom = () => {
+      atnaujintPinigine(false);
+    };
 
-    window.ethereum.on("accountsChanged", valdytAccountoPasikeitima);
-    window.ethereum.on("chainChanged", valdytGrandinesPasikeitima);
+    const pasikeitusGrandinei = () => {
+      atnaujintPinigine(false);
+    };
 
+    ethereum.on("accountsChanged", pasikeitusPaskyrom);
+    ethereum.on("chainChanged", pasikeitusGrandinei);
+
+    // grąžinam efekto valymo funkciją
+    // joj ištrina sukurtus listenerius, kad jie nesidubliuotų po to ar šjp netrukdytų
+    // nes efektas gali būt vykdomas iš naujo arba dingt kai komponentas pašalinamas
     return () => {
-      window.ethereum.removeListener("accountsChanged", valdytAccountoPasikeitima);
-      window.ethereum.removeListener("chainChanged", valdytGrandinesPasikeitima);
-    }
-  }, []);
+      ethereum.removeListener?.(
+        "accountsChanged",
+        pasikeitusPaskyrom
+      );
+
+      ethereum.removeListener?.(
+        "chainChanged",
+        pasikeitusGrandinei
+      );
+    };
+  }, [atnaujintPinigine]);
 
   return (
     <>
