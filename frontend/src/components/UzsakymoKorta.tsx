@@ -133,7 +133,7 @@ export function UzsakymoKorta({
 
       <h4>Užsakytos prekės</h4>
 
-      {uzsakymas.items.map((pozic, idx) => (
+      {uzsakymas.pozicijos.map((pozic, idx) => (
         <p key={idx}>
           Prekė #{pozic.prekesId.toString()} –
           kiekis: {pozic.kiekis.toString()},

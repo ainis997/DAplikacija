@@ -94,7 +94,29 @@ function App() {
     }
   }
 
-  // MetaMask paskyros / tinklo valdiklis (automat. stebėjimas)
+  // ===== tinklo pakeitimas (į HardHat Local)
+
+  // fja nepridės automatiškai tinklo jei dar nepridėtas
+  async function pakeistTinkla() {
+
+    if (!window.ethereum) {
+      setKlaida("MetaMask nerasta.");
+      return;
+    }
+
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: "0x7a69" }] // 31337
+      });
+
+      await atnaujintPinigine(false);
+    } catch (e) {
+      setKlaida(e);
+    }
+  }
+
+  // ===== MetaMask paskyros / tinklo valdiklis (automat. stebėjimas)
 
   useEffect(() => {
     const ethereum = window.ethereum;
@@ -131,6 +153,95 @@ function App() {
       );
     };
   }, [atnaujintPinigine]);
+
+  // ===== prekių ir užsakymų nuskaitymas iš kontrakto
+
+  async function pakrautDuomenis() {
+
+    if (!provideris || !arTeisingasTinklas) {
+      setPrekes([]);
+      setUzsakymai([]);
+      setPardavejas("");
+      setGincuTeisejas("");
+      return;
+    }
+
+    try {
+      const gautasKontraktas = gautKontrakta(provideris);
+
+      // pardavėjo ir ginčų teisėjo adresai
+
+      const pardavejoAdr = await gautasKontraktas.getFunction("pardavejas")();  // su ličnu () iškart vietoj iškviečiam
+
+      const gincuTeisejoAdr = await gautasKontraktas.getFunction("gincuTeisejas")();
+
+      setPardavejas(String(pardavejoAdr));
+      setGincuTeisejas(String(gincuTeisejoAdr));
+
+      // === prekių nuskaitymas
+
+      const prekesIdSkaitliukas = Number(
+        await gautasKontraktas.getFunction("prekesIdSkaitliukas")()
+      );
+
+      const pakrautosPrekes: Preke[] = [];
+
+      for (let id = 1; id < prekesIdSkaitliukas; id++) {
+
+        const preke = await gautasKontraktas.getFunction("prekes")(id);
+
+        pakrautosPrekes.push({
+          id,
+          pav: String(preke[0]),
+          kainaWei: BigInt(preke[1]),
+          likutis: BigInt(preke[2])
+        });
+      }
+
+      setPrekes(pakrautosPrekes);
+
+      // === užsakymų nuskaitymas
+
+      const uzsakymoIdSkaitliukas = Number(
+        await gautasKontraktas.getFunction("uzsakymoIdSkaitliukas")()
+      );
+
+      const pakrautiUzsakymai: Uzsakymas[] = [];
+
+      for (let id = 1; id < uzsakymoIdSkaitliukas; id++) {
+
+        const uzsakymas = await gautasKontraktas.getFunction("gautiUzsakymoDuomenis")(id);
+
+        const uzsakymoPozicijos = await gautasKontraktas.getFunction("gautiUzsakymoPozicijas")(id);
+
+        pakrautiUzsakymai.push({
+          id,
+          pirkejas: String(uzsakymas[0]),
+          kurjeris: String(uzsakymas[1]),
+          suma: BigInt(uzsakymas[2]),
+          escrow: BigInt(uzsakymas[3]),
+          statusas: Number(uzsakymas[4]),
+          sukurta: BigInt(uzsakymas[5]),
+          pristatymoTerminas: BigInt(uzsakymas[6]),
+          patvirtinimoTerminas: BigInt(uzsakymas[7]),
+          pirkejoIrodymuHash: String(uzsakymas[8]),
+          pardavejoIrodymuHash: String(uzsakymas[9]),
+          pozicijos: Array.from(uzsakymoPozicijos).map((pozic: any) => ({
+            prekesId: BigInt(pozic[0]),
+            kiekis: BigInt(pozic[1]),
+            vntKaina: BigInt(pozic[2])
+          }))
+        });
+      }
+
+      setUzsakymai(pakrautiUzsakymai);
+
+    } catch (e) {
+      setKlaida("Nepavyko nuskaityti sutarties duomenų: " + e);
+    }
+  }
+
+  // ===== PATS UI =====
 
   return (
     <>

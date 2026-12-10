@@ -23,5 +23,5 @@ export type Uzsakymas = {
   patvirtinimoTerminas: bigint;
   pirkejoIrodymuHash: string;
   pardavejoIrodymuHash: string;
-  items: UzsakymoPozicija[];
+  pozicijos: UzsakymoPozicija[];
 };
