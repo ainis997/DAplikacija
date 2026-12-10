@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type SyntheticEvent } from 'react';
 import './App.css'
 import Header from './components/Header'
-import { BrowserProvider, Contract } from 'ethers';
+import { BrowserProvider, Contract, parseEther } from 'ethers';
 import { gautKontrakta, LOKALIOS_GRANDINES_ID, prijungtPinigine } from './services/contract';
 import deployment from "./contracts/deployment.json";  // importinam jsoną su kontrakto deploymento duomenim (adresu ir abi)
 import type { Preke, Uzsakymas } from './types/tipai';
+import { gautKlaidosTeksta } from './services/pagalb';
 
 function App() {
 
@@ -35,8 +36,13 @@ function App() {
   // UI būsenos
 
   const [klaida, setKlaida] = useState<string | null>(null);
-
+  const [txBusena, setTxBusena] = useState(""); // pvz. vykdoma..., įvykdyta
   const [arDbrVykdomaTx, setArDbrVykdomaTx] = useState(false);  // jeigu true, tai UI laikinai išjungs atitinkamus mygtukus
+
+  // naujai kuriamų prekių duomenim laikyt
+  const [naujosPrekesPav, setNaujosPrekesPav] = useState("");
+  const [naujosPrekesKaina, setNaujosPrekesKaina] = useState("");
+  const [naujosPrekesLikutis, setNaujosPrekesLikutis] = useState("");
 
   const arTeisingasTinklas = grandinesId === LOKALIOS_GRANDINES_ID;
 
@@ -89,8 +95,8 @@ function App() {
     try {
       await atnaujintPinigine(true);
     }
-    catch (err) {
-      setKlaida(err);
+    catch (e) {
+      setKlaida(gautKlaidosTeksta(e));
     }
   }
 
@@ -112,7 +118,7 @@ function App() {
 
       await atnaujintPinigine(false);
     } catch (e) {
-      setKlaida(e);
+      setKlaida(gautKlaidosTeksta(e));
     }
   }
 
@@ -239,6 +245,106 @@ function App() {
     } catch (e) {
       setKlaida("Nepavyko nuskaityti sutarties duomenų: " + e);
     }
+  }
+
+  // pakeitus tinklą/providerį nuskaitom duomenis per naują
+
+  useEffect(() => {
+    void pakrautDuomenis();
+  }, [pakrautDuomenis]);
+
+  // ===== TRANSAKCIJŲ VYKDYMAS =====
+
+  async function vykdytTx(
+    pav: string,  // bendras labelas
+    metodoPav: string, // kontrakto funkcijos pav
+    argumentai: any[] = [], // tos funkcijos argumentai
+    suma?: bigint  // įmokėti eteriai (jei payable funkcija)
+  ) {
+    if (!kontraktas) {
+      setKlaida("Pirmiausia prijunk MetaMask prie tinkamos paskyros ir tinklo.");
+      return;
+    }
+
+    setArDbrVykdomaTx(true);
+    setKlaida(null);
+    setTxBusena(`${pav}: laukiamas patvirtinimas MetaMask...`);
+
+    try {
+      const contractMethod = kontraktas.getFunction(metodoPav);
+
+      const tx = suma === undefined
+        ? await contractMethod(...argumentai)
+        : await contractMethod(...argumentai, { suma });
+
+      setTxBusena(`${pav}: transakcija išsiųsta. Laukiama patvirtinimo...`);
+
+      const receipt = await tx.wait();
+
+      if (!receipt || receipt.status !== 1) {
+        throw new Error("Transakcija nebuvo sėkmingai patvirtinta.");
+      }
+
+      setTxBusena(`${pav}: sėkmingai patvirtinta!`);
+
+      await pakrautDuomenis();
+
+    }
+    catch (e) {
+      setKlaida(gautKlaidosTeksta(e));
+      setTxBusena("");
+
+    }
+    finally {
+      setArDbrVykdomaTx(false);
+    }
+  }
+
+  // ===== NAUJOS PREKĖS PRIDĖJIMAS =====
+
+  async function pridetPreke(e: SyntheticEvent) {
+    e.preventDefault();
+
+    try {
+      const kaina = parseEther(naujosPrekesKaina);
+      const likutis = BigInt(naujosPrekesLikutis);
+
+      if (
+        !naujosPrekesPav.trim() ||
+        kaina <= 0n ||
+        likutis <= 0n
+      ) {
+        throw new Error("Pertikrinkite įvestus prekės duomenis.");
+      }
+
+      await vykdytTx("Prekės pridėjimas", "pridetPreke", [naujosPrekesPav.trim(), kaina, likutis]);
+
+    } catch (e) {
+      setKlaida(gautKlaidosTeksta(e));
+    }
+  }
+
+  // ===== PREKĖS PIRKIMAS =====
+
+  async function pirktPreke(prekesId: number, kiekis: number) {
+    
+    const preke = prekes.find((p) => p.id === prekesId);
+
+    if (!preke || !Number.isInteger(kiekis) || kiekis <= 0) {
+      setKlaida("Neteisingas prekės kiekis.");
+      return;
+    }
+
+    const kiekisBigInt = BigInt(kiekis);
+
+    if (kiekisBigInt > preke.likutis) {
+      setKlaida("Nepakanka prekės likučio.");
+      return;
+    }
+
+    const totalPrice = preke.kainaWei * kiekisBigInt;
+
+    await vykdytTx("Prekių pirkimas", "pirktPrekes", [[BigInt(prekesId)], [kiekisBigInt]], totalPrice);
   }
 
   // ===== PATS UI =====

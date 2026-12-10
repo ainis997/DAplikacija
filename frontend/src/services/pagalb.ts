@@ -29,3 +29,20 @@ export function formatuotDaton(timestampas: bigint): string {
     Number(timestampas) * 1000
   ).toLocaleString("lt-LT");    // pagal lietuvišką datą
 }
+
+// reik nes meta unknown tipą, tai reik iš gauto obj gražiai išimt tekstą
+export function gautKlaidosTeksta(error: unknown): string {
+
+  const e = error as any;
+
+  if (e?.code === 4001 || e?.code === "ACTION_REJECTED") {
+    return "Transakcija buvo atmesta MetaMask piniginėje.";
+  }
+
+  return (
+    e?.reason ||
+    e?.shortMessage ||
+    e?.message ||
+    "Įvyko nežinoma klaida."
+  );
+}
