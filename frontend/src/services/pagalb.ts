@@ -39,6 +39,14 @@ export function gautKlaidosTeksta(error: unknown): string {
     return "Transakcija buvo atmesta MetaMask piniginėje.";
   }
 
+  if (
+    e?.code === -32603 &&
+    typeof e?.message === "string" &&
+    e.message.toLowerCase().includes("failed to fetch")
+  ) {
+    return "Nepavyko prisijungti prie Hardhat Local tinklo. Patikrinkite, ar Hardhat node veikia adresu http://127.0.0.1:8545.";
+  }
+
   return (
     e?.reason ||
     e?.shortMessage ||

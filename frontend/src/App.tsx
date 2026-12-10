@@ -1,9 +1,8 @@
-import { useState, useEffect, type SyntheticEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import './App.css'
 import Header from './components/Header'
 import { BrowserProvider, Contract, parseEther } from 'ethers';
-import { gautKontrakta, LOKALIOS_GRANDINES_ID, prijungtPinigine } from './services/contract';
-import deployment from "./contracts/deployment.json";  // importinam jsoną su kontrakto deploymento duomenim (adresu ir abi)
+import { gautKontrakta, LOKALIOS_GRANDINES_ID } from './services/contract';
 import type { Preke, Uzsakymas } from './types/tipai';
 import { gautKlaidosTeksta } from './services/pagalb';
 
@@ -12,18 +11,14 @@ function App() {
   // MetaMask / piniginės duomenys
 
   // ethers.js objektas, leidžiantis prisjungt prie blockchain tinklo ir skaityt jo duomenis
-  const [provideris, setProvideris] =
-    useState<BrowserProvider | null>(null);
+  const [provideris, setProvideris] = useState<BrowserProvider | null>(null);
 
   // objektas, su kuriuo signeris galės sąveikaut su kontraktu (t.y. ale pats kontraktas)
-  const [kontraktas, setKontraktas] =
-    useState<Contract | null>(null);
+  const [kontraktas, setKontraktas] = useState<Contract | null>(null);
 
-  const [accountas, setAccountas] =
-    useState<string | null>(null);
+  const [accountas, setAccountas] = useState<string | null>(null);
 
-  const [grandinesId, setGrandinesId] =
-    useState<bigint | null>(null);
+  const [grandinesId, setGrandinesId] = useState<bigint | null>(null);
 
   // smart kontrakto duomenys
 
@@ -44,6 +39,10 @@ function App() {
   const [naujosPrekesKaina, setNaujosPrekesKaina] = useState("");
   const [naujosPrekesLikutis, setNaujosPrekesLikutis] = useState("");
 
+  // skirta tam, kad ui'ų galėtų naujint tik naujausi piniginės/kontrakto duomenų atnaujinimai (senesni — ne)
+  const piniginesAtnaujinimoNumeris = useRef(0);
+  const duomenuAtnaujinimoNumeris = useRef(0);
+
   const arTeisingasTinklas = grandinesId === LOKALIOS_GRANDINES_ID;
 
   const arGaliVykdytTx =  // nurodo ar gali dbr vykdyt transakcijas kontrakte, valdys leidimus UI'uj, pačioj sutarty valdo patikros jos kode
@@ -52,58 +51,67 @@ function App() {
     !!kontraktas &&  // 
     !arDbrVykdomaTx;  // ar dabar vykdoma tam tikra transakcija
 
-  async function atnaujintPinigine(requestAccess = false) {
+  // callbackai galba nidāt tikint pūnkcijans eraīnan enkraūsnan
+  const atnaujintPinigine = useCallback(async (requestAccess = false) => {
+    const atnaujinimoNumeris = ++piniginesAtnaujinimoNumeris.current;
 
-    if (!window.ethereum) {
-      setAccountas(null);
-      setProvideris(null);
-      setKontraktas(null);
-      setGrandinesId(null);
-      setKlaida("MetaMask nerasta.");
-      return;
-    }
-
-    const browserProvideris = new BrowserProvider(window.ethereum);
-
-    const accountai = await browserProvideris.send(
-      requestAccess ? "eth_requestAccounts" : "eth_accounts",
-      []
-    ) as string[];
-
-    const tinklas = await browserProvideris.getNetwork();
-
-    const esamosGrandinesId = BigInt(tinklas.chainId);
-
-    setProvideris(browserProvideris);
-    setGrandinesId(esamosGrandinesId);
-    setAccountas(accountai[0] ?? null);
-
-    if (accountai.length > 0 && esamosGrandinesId === LOKALIOS_GRANDINES_ID) {
-      const signeris = await browserProvideris.getSigner(
-        accountai[0]
-      );
-      setKontraktas(gautKontrakta(signeris));
-    }
-    else {
-      setKontraktas(null);
-    }
-
-    setKlaida(null);
-  }
-
-  async function prijungtPinigine() {
     try {
-      await atnaujintPinigine(true);
-    }
-    catch (e) {
+      if (!window.ethereum) {
+        if (atnaujinimoNumeris !== piniginesAtnaujinimoNumeris.current) return;
+
+        setAccountas(null);
+        setProvideris(null);
+        setKontraktas(null);
+        setGrandinesId(null);
+        setKlaida("MetaMask nerasta.");
+        return;
+      }
+
+      const browserProvideris = new BrowserProvider(window.ethereum);
+
+      const accountai = await browserProvideris.send(
+        requestAccess ? "eth_requestAccounts" : "eth_accounts",
+        []
+      ) as string[];
+
+      const tinklas = await browserProvideris.getNetwork();
+
+      const esamosGrandinesId = BigInt(tinklas.chainId);
+
+      const paskyra = accountai[0] ?? null;
+      const kontraktasSuSigneriu = paskyra && esamosGrandinesId === LOKALIOS_GRANDINES_ID
+        ? gautKontrakta(await browserProvideris.getSigner(paskyra))
+        : null;
+
+      if (atnaujinimoNumeris !== piniginesAtnaujinimoNumeris.current) return;
+
+      setProvideris(browserProvideris);
+      setGrandinesId(esamosGrandinesId);
+      setAccountas(paskyra);
+      setKontraktas(kontraktasSuSigneriu);
+
+      setKlaida(null);
+    } catch (e) {
+      if (atnaujinimoNumeris !== piniginesAtnaujinimoNumeris.current) return;
+
+      if (!requestAccess) {
+        setAccountas(null);
+        setProvideris(null);
+        setKontraktas(null);
+        setGrandinesId(null);
+      }
+
       setKlaida(gautKlaidosTeksta(e));
     }
-  }
+  }, []);
+
+  const prijungtPinigine = useCallback(async () => {
+    await atnaujintPinigine(true);
+  }, [atnaujintPinigine]);
 
   // ===== tinklo pakeitimas (į HardHat Local)
 
-  // fja nepridės automatiškai tinklo jei dar nepridėtas
-  async function pakeistTinkla() {
+  const pakeistTinkla = useCallback(async () => {
 
     if (!window.ethereum) {
       setKlaida("MetaMask nerasta.");
@@ -115,31 +123,53 @@ function App() {
         method: "wallet_switchEthereumChain",
         params: [{ chainId: "0x7a69" }] // 31337
       });
-
-      await atnaujintPinigine(false);
     } catch (e) {
-      setKlaida(gautKlaidosTeksta(e));
+      const klaidosKodas = (e as { code?: number | string }).code;
+
+      if (klaidosKodas !== 4902) {
+        setKlaida(gautKlaidosTeksta(e));
+        return;
+      }
+
+      try {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: "0x7a69",
+            chainName: "Hardhat Local",
+            nativeCurrency: {
+              name: "Ether",
+              symbol: "ETH",
+              decimals: 18
+            },
+            rpcUrls: ["http://127.0.0.1:8545"]
+          }]
+        });
+      } catch (addError) {
+        setKlaida(gautKlaidosTeksta(addError));
+        return;
+      }
     }
-  }
+
+    await atnaujintPinigine(false);
+  }, [atnaujintPinigine]);
 
   // ===== MetaMask paskyros / tinklo valdiklis (automat. stebėjimas)
 
   useEffect(() => {
     const ethereum = window.ethereum;
+    const atnaujinimoNumerisRef = piniginesAtnaujinimoNumeris;
 
-    atnaujintPinigine(false).catch((err) => {
-      setKlaida(err);
-    });
+    void atnaujintPinigine(false);
 
     if (!ethereum) return;
 
-    const pasikeitusPaskyrom = () => {
-      atnaujintPinigine(false);
+    const atnaujintiPoPakeitimo = () => {
+      void atnaujintPinigine(false);
     };
 
-    const pasikeitusGrandinei = () => {
-      atnaujintPinigine(false);
-    };
+    const pasikeitusPaskyrom = atnaujintiPoPakeitimo;
+    const pasikeitusGrandinei = atnaujintiPoPakeitimo;
 
     ethereum.on("accountsChanged", pasikeitusPaskyrom);
     ethereum.on("chainChanged", pasikeitusGrandinei);
@@ -148,6 +178,8 @@ function App() {
     // joj ištrina sukurtus listenerius, kad jie nesidubliuotų po to ar šjp netrukdytų
     // nes efektas gali būt vykdomas iš naujo arba dingt kai komponentas pašalinamas
     return () => {
+      atnaujinimoNumerisRef.current++;
+
       ethereum.removeListener?.(
         "accountsChanged",
         pasikeitusPaskyrom
@@ -162,7 +194,8 @@ function App() {
 
   // ===== prekių ir užsakymų nuskaitymas iš kontrakto
 
-  async function pakrautDuomenis() {
+  const pakrautDuomenis = useCallback(async () => {
+    const atnaujinimoNumeris = ++duomenuAtnaujinimoNumeris.current;
 
     if (!provideris || !arTeisingasTinklas) {
       setPrekes([]);
@@ -180,9 +213,6 @@ function App() {
       const pardavejoAdr = await gautasKontraktas.getFunction("pardavejas")();  // su ličnu () iškart vietoj iškviečiam
 
       const gincuTeisejoAdr = await gautasKontraktas.getFunction("gincuTeisejas")();
-
-      setPardavejas(String(pardavejoAdr));
-      setGincuTeisejas(String(gincuTeisejoAdr));
 
       // === prekių nuskaitymas
 
@@ -203,8 +233,6 @@ function App() {
           likutis: BigInt(preke[2])
         });
       }
-
-      setPrekes(pakrautosPrekes);
 
       // === užsakymų nuskaitymas
 
@@ -240,17 +268,30 @@ function App() {
         });
       }
 
+      if (atnaujinimoNumeris !== duomenuAtnaujinimoNumeris.current) return;
+
+      setPardavejas(String(pardavejoAdr));
+      setGincuTeisejas(String(gincuTeisejoAdr));
+      setPrekes(pakrautosPrekes);
       setUzsakymai(pakrautiUzsakymai);
 
     } catch (e) {
-      setKlaida("Nepavyko nuskaityti sutarties duomenų: " + e);
+      if (atnaujinimoNumeris === duomenuAtnaujinimoNumeris.current) {
+        setKlaida("Nepavyko nuskaityti sutarties duomenų: " + gautKlaidosTeksta(e));
+      }
     }
-  }
+  }, [provideris, arTeisingasTinklas]);
 
   // pakeitus tinklą/providerį nuskaitom duomenis per naują
 
   useEffect(() => {
+    const atnaujinimoNumerisRef = duomenuAtnaujinimoNumeris;
+
     void pakrautDuomenis();
+
+    return () => {
+      atnaujinimoNumerisRef.current++;
+    };
   }, [pakrautDuomenis]);
 
   // ===== TRANSAKCIJŲ VYKDYMAS =====
@@ -352,11 +393,12 @@ function App() {
   return (
     <>
       <Header
-        account={accountas}
-        chainId={grandinesId}
-        onConnect={() => {
-          atnaujintPinigine(true);
-        }} />
+        accountas={accountas}
+        grandinesId={grandinesId}
+        arTeisingasTinklas={arTeisingasTinklas}
+        prijungtPinigineFja={prijungtPinigine}
+        pakeistTinklaFja={pakeistTinkla} />
+
     </>
   )
 
