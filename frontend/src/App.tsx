@@ -1,16 +1,33 @@
-import { useState } from 'react'
-import { useEffect } from 'react'
+import { useState, useEffect } from 'react';
 import './App.css'
 import Header from './components/Header'
-import { BrowserProvider } from 'ethers';
+import { BrowserProvider, Contract } from 'ethers';
 import { LOKALIOS_GRANDINES_ID, prijungtPinigine } from './services/contract';
 import deployment from "./contracts/deployment.json";  // importinam jsoną su kontrakto deploymento duomenim (adresu ir abi)
-import { Contract } from 'ethers';
+import type { Preke, Uzsakymas } from './types/tipai';
 
 function App() {
-  const [grandinesId, setGrandinesId] = useState<bigint | null>(null);
+
+  // MetaMask / piniginės būsenos
+
+  const [provideris, setProvideris] = useState<BrowserProvider | null>(null);
+
+  const [writeContract, setWriteContract] = useState<Contract | null>(null);
+
   const [accountas, setAccountas] = useState<string | null>(null);
-  const [kontraktas, setKontraktas] = useState<any>(null);
+
+  const [grandinesId, setGrandinesId] = useState<bigint | null>(null);
+
+  // išmaniosios sutarties duomenys
+
+  const [pardavejas, setPardavejas] = useState("");
+  const [gincuTeisejas, setGincuTeisejas] = useState("");
+
+  const [prekes, setPrekes] = useState<Preke[]>([]);
+  const [uzsakymai, setUzsakymai] = useState<Uzsakymas[]>([]);
+
+  // UI būsenos
+
   const [klaida, setKlaida] = useState<string | null>(null);
 
   async function atnaujintPinigine(arLeistPrieiga = false) {
