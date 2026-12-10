@@ -26,6 +26,14 @@
   margin-bottom: 16px;
 }
 
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+
 .hero {
   position: relative;
 

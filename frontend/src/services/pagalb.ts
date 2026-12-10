@@ -8,7 +8,6 @@ export function arTasPatsAdresas(a: string, b: string): boolean {
 
 export function gautStatusoPav(statusas: number): string {
   const statusai = [
-    "Neužsakyta",
     "Užsakyta",
     "Patvirtinta",
     "Pristatyta",

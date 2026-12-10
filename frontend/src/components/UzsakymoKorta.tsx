@@ -13,7 +13,7 @@ interface UzsakymoKortaProps {
     label: string,
     method: string,
     args?: any[]
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 }
 
 export function UzsakymoKorta({
@@ -147,7 +147,7 @@ export function UzsakymoKorta({
 
       {/* pardavėjas patvirtina užsakymą ir paskiria kurjerį */}
 
-      {arPardavejas && uzsakymas.statusas === 1 && (
+      {arPardavejas && uzsakymas.statusas === 0 && (
         <form onSubmit={priskirtKurjeri}>
           <h4>Paskirti kurjerį</h4>
 
@@ -165,7 +165,7 @@ export function UzsakymoKorta({
 
       {/* pirkėjas gali atšaukt dar nepatvirtintą užsakymą */}
 
-      {arPirkejas && uzsakymas.statusas === 1 && (
+      {arPirkejas && uzsakymas.statusas === 0 && (
         <button
           disabled={!arGaliVykdytTx}
           onClick={() =>
@@ -182,7 +182,7 @@ export function UzsakymoKorta({
 
       {/* kurjeris patvirtina pristatymą */}
 
-      {arKurjeris && uzsakymas.statusas === 2 && (
+      {arKurjeris && uzsakymas.statusas === 1 && (
         <button
           disabled={!arGaliVykdytTx}
           onClick={() =>
@@ -199,7 +199,7 @@ export function UzsakymoKorta({
 
       {/* pirkėjas patvirtina gavimą */}
 
-      {arPirkejas && uzsakymas.statusas === 3 && (
+      {arPirkejas && uzsakymas.statusas === 2 && (
         <>
           <button
             disabled={!arGaliVykdytTx}
@@ -233,7 +233,7 @@ export function UzsakymoKorta({
       {/* pirkėjas atšaukia užsakymą, jei nepristatyta laiku */}
 
       {arPirkejas &&
-        uzsakymas.statusas === 2 &&
+        uzsakymas.statusas === 1 &&
         arPristatymasPavelavo && (
           <button
             disabled={!arGaliVykdytTx}
@@ -251,7 +251,7 @@ export function UzsakymoKorta({
 
       {/* bet kuris naudotojas gali užbaigt užsakymą pasibaigus terminui */}
 
-      {uzsakymas.statusas === 3 && arPatvirtinimasPavelavo && (
+      {uzsakymas.statusas === 2 && arPatvirtinimasPavelavo && (
         <button
           disabled={!arGaliVykdytTx}
           onClick={() =>
@@ -269,7 +269,7 @@ export function UzsakymoKorta({
       {/* pardavėjas atsiima pinigus */}
 
       {arPardavejas &&
-        uzsakymas.statusas === 4 &&
+        uzsakymas.statusas === 3 &&
         uzsakymas.escrow > 0n && (
           <button
             disabled={!arGaliVykdytTx}
@@ -288,7 +288,7 @@ export function UzsakymoKorta({
       {/* pirkėjas atgauna pinigus */}
 
       {arPirkejas &&
-        (uzsakymas.statusas === 5 || uzsakymas.statusas === 7) &&
+        (uzsakymas.statusas === 4 || uzsakymas.statusas === 6) &&
         uzsakymas.escrow > 0n && (
           <button
             disabled={!arGaliVykdytTx}
@@ -306,7 +306,7 @@ export function UzsakymoKorta({
 
       {/* ginčų teisėjas nusprendžia */}
 
-      {arGincuTeisejas && uzsakymas.statusas === 6 && (
+      {arGincuTeisejas && uzsakymas.statusas === 5 && (
         <div>
           <h4>Ginčo sprendimas</h4>
 

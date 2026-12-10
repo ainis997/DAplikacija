@@ -4,16 +4,16 @@ import { formatEther } from "ethers";
 
 interface PrekesKortaProps {
   preke: Preke;
-  canWrite: boolean;
-  onBuy: (id: number, quantity: number) => void;
+  arGaliVykdytTx: boolean;
+  pridetKrepselin: (id: number, kiekis: number) => void;
 }
 
 export function PrekesKorta({
   preke,
-  canWrite,
-  onBuy
+  arGaliVykdytTx,
+  pridetKrepselin
 }: PrekesKortaProps) {
-  const [quantity, setQuantity] = useState("1");
+  const [kiekis, setKiekis] = useState("1");
 
   return (
     <article className="card">
@@ -31,21 +31,21 @@ export function PrekesKorta({
         <input
           type="number"
           min="1"
-          value={quantity}
-          onChange={(e) => setQuantity(e.target.value)}
+          value={kiekis}
+          onChange={(e) => setKiekis(e.target.value)}
         />
 
         <button
           disabled={
-            !canWrite ||
+            !arGaliVykdytTx ||
             preke.likutis === 0n ||
-            !/^\d+$/.test(quantity) ||
-            BigInt(quantity || "0") < 1n ||
-            BigInt(quantity || "0") > preke.likutis
+            !/^\d+$/.test(kiekis) ||
+            BigInt(kiekis || "0") < 1n ||
+            BigInt(kiekis || "0") > preke.likutis
           }
-          onClick={() => onBuy(preke.id, Number(quantity))}
+          onClick={() => pridetKrepselin(preke.id, Number(kiekis))}
         >
-          Pirkti
+          Į krepšelį
         </button>
       </div>
     </article>

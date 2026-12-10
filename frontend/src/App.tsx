@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import './App.css'
 import Header from './components/Header'
-import { BrowserProvider, Contract, parseEther } from 'ethers';
+import { BrowserProvider, Contract, formatEther, parseEther } from 'ethers';
 import { gautKontrakta, KONTRAKTO_ADRESAS, LOKALIOS_GRANDINES_ID } from './services/contract';
 import type { Preke, Uzsakymas } from './types/tipai';
 import { arTasPatsAdresas, gautKlaidosTeksta } from './services/pagalb';
@@ -29,6 +29,7 @@ function App() {
 
   const [prekes, setPrekes] = useState<Preke[]>([]);
   const [uzsakymai, setUzsakymai] = useState<Uzsakymas[]>([]);
+  const [krepselis, setKrepselis] = useState<Record<number, number>>({});
 
   // UI būsenos
 
@@ -52,6 +53,18 @@ function App() {
     arTeisingasTinklas && // pasirinktas tinkamas tinklas (HardHat Local)
     !!kontraktas &&  // 
     !arDbrVykdomaTx;  // ar dabar vykdoma tam tikra transakcija
+
+  const krepselioPozicijos = prekes
+    .filter((preke) => (krepselis[preke.id] ?? 0) > 0)
+    .map((preke) => ({
+      preke,
+      kiekis: krepselis[preke.id]
+    }));
+
+  const krepšelioSuma = krepselioPozicijos.reduce(
+    (suma, { preke, kiekis }) => suma + preke.kainaWei * BigInt(kiekis),
+    0n
+  );
 
   // callbackai galba nidāt tikint pūnkcijans eraīnan enkraūsnan
   const atnaujintPinigine = useCallback(async (requestAccess = false) => {
@@ -246,9 +259,9 @@ function App() {
 
       for (let id = 1; id < uzsakymoIdSkaitliukas; id++) {
 
-        const uzsakymas = await gautasKontraktas.getFunction("gautiUzsakymoDuomenis")(id);
+        const uzsakymas = await gautasKontraktas.getFunction("gautUzsakymoDuomenis")(id);
 
-        const uzsakymoPozicijos = await gautasKontraktas.getFunction("gautiUzsakymoPozicijas")(id);
+        const uzsakymoPozicijos = await gautasKontraktas.getFunction("gautUzsakymoPozicijas")(id);
 
         pakrautiUzsakymai.push({
           id,
@@ -306,7 +319,7 @@ function App() {
   ) {
     if (!kontraktas) {
       setKlaida("Pirmiausia prijunk MetaMask prie tinkamos paskyros ir tinklo.");
-      return;
+      return false;
     }
 
     setArDbrVykdomaTx(true);
@@ -318,7 +331,7 @@ function App() {
 
       const tx = suma === undefined
         ? await contractMethod(...argumentai)
-        : await contractMethod(...argumentai, { suma });
+        : await contractMethod(...argumentai, { value: suma });
 
       setTxBusena(`${pav}: transakcija išsiųsta. Laukiama patvirtinimo...`);
 
@@ -331,11 +344,13 @@ function App() {
       setTxBusena(`${pav}: sėkmingai patvirtinta!`);
 
       await pakrautDuomenis();
+      return true;
 
     }
     catch (e) {
       setKlaida(gautKlaidosTeksta(e));
       setTxBusena("");
+      return false;
 
     }
     finally {
@@ -367,10 +382,9 @@ function App() {
     }
   }
 
-  // ===== PREKĖS PIRKIMAS =====
+  // ===== KREPŠELIS IR PREKIŲ PIRKIMAS =====
 
-  async function pirktPreke(prekesId: number, kiekis: number) {
-    
+  function pridetKrepselin(prekesId: number, kiekis: number) {
     const preke = prekes.find((p) => p.id === prekesId);
 
     if (!preke || !Number.isInteger(kiekis) || kiekis <= 0) {
@@ -379,15 +393,42 @@ function App() {
     }
 
     const kiekisBigInt = BigInt(kiekis);
+    const esamasKiekis = BigInt(krepselis[prekesId] ?? 0);  // krepšely
 
-    if (kiekisBigInt > preke.likutis) {
+    if (esamasKiekis + kiekisBigInt > preke.likutis) {
       setKlaida("Nepakanka prekės likučio.");
       return;
     }
 
-    const totalPrice = preke.kainaWei * kiekisBigInt;
+    setKrepselis((esamasKrepselis) => ({
+      ...esamasKrepselis,
+      [prekesId]: Number(esamasKiekis + kiekisBigInt)
+    }));
+    setKlaida(null);
+  }
 
-    await vykdytTx("Prekių pirkimas", "pirktPrekes", [[BigInt(prekesId)], [kiekisBigInt]], totalPrice);
+  function pasalintIsKrepselio(prekesId: number) {
+    setKrepselis((esamasKrepselis) => {
+      const naujasKrepselis = { ...esamasKrepselis };
+      delete naujasKrepselis[prekesId];
+      return naujasKrepselis;
+    });
+  }
+
+  async function pirktKrepseli() {
+    if (krepselioPozicijos.length === 0) return;
+
+    const prekiuId = krepselioPozicijos.map(({ preke }) => BigInt(preke.id));
+    const kiekiai = krepselioPozicijos.map(({ kiekis }) => BigInt(kiekis));
+
+    const pavyko = await vykdytTx(
+      "Prekių pirkimas",
+      "pirktPrekes",
+      [prekiuId, kiekiai],
+      krepšelioSuma
+    );
+
+    if (pavyko) setKrepselis({});
   }
 
   // ===== PATS UI =====
@@ -444,13 +485,43 @@ function App() {
               <PrekesKorta
                 key={preke.id}
                 preke={preke}
-                canWrite={arGaliVykdytTx}
-                onBuy={pirktPreke}
+                arGaliVykdytTx={arGaliVykdytTx}
+                pridetKrepselin={pridetKrepselin}
               />
             ))}
           </div>
           {prekes.length === 0 && (
             <p>Prekių nėra.</p>
+          )}
+        </section>
+
+        {/* KREPŠELIS */}
+
+        <section className="panel">
+          <h2>Krepšelis</h2>
+
+          {krepselioPozicijos.map(({ preke, kiekis }) => (
+            <div className="cart-item" key={preke.id}>
+              <span>{preke.pav} × {kiekis}</span>
+              <span>{formatEther(preke.kainaWei * BigInt(kiekis))} ETH</span>
+              <button onClick={() => pasalintIsKrepselio(preke.id)}>
+                Pašalinti
+              </button>
+            </div>
+          ))}
+
+          {krepselioPozicijos.length === 0 ? (
+            <p>Krepšelis tuščias.</p>
+          ) : (
+            <>
+              <p><strong>Bendra suma: {formatEther(krepšelioSuma)} ETH</strong></p>
+              <button
+                disabled={!arGaliVykdytTx}
+                onClick={() => void pirktKrepseli()}
+              >
+                Pirkti visas prekes
+              </button>
+            </>
           )}
         </section>
 
