@@ -34,6 +34,27 @@
   padding: 8px 0;
 }
 
+.uzsakymas-card textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0 12px;
+  resize: vertical;
+}
+
+.evidence {
+  margin-top: 20px;
+}
+
+.evidence section {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.evidence p {
+  white-space: pre-wrap;
+}
+
 .hero {
   position: relative;
 

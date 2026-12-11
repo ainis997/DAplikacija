@@ -1,7 +1,8 @@
 import { useState, type SyntheticEvent } from "react";
 import type { Uzsakymas } from "../types/tipai";
-import { formatEther, isAddress } from "ethers";
+import { formatEther, isAddress, keccak256, toUtf8Bytes } from "ethers";
 import { arTasPatsAdresas, formatuotDaton, gautStatusoPav } from "../services/pagalb";
+import { gautIrodyma, irasytIrodyma } from "../services/irodymai";
 
 interface UzsakymoKortaProps {
   uzsakymas: Uzsakymas;
@@ -25,8 +26,15 @@ export function UzsakymoKorta({
   vykdytTx  // funkcija
 } : UzsakymoKortaProps) {
   const [kurjerioAdresas, setKurjerioAdresas] = useState("");
-  const [irodymuHash, setIrodymuHash] = useState("");
-  const [localError, setLocalError] = useState("");
+  const [pirkejoIrodymuTekstas, setPirkejoIrodymuTekstas] = useState("");
+  const [pardavejoIrodymuTekstas, setPardavejoIrodymuTekstas] = useState("");
+  const [pirkejoIrodymas, setPirkejoIrodymas] = useState(() =>
+    gautIrodyma(uzsakymas.id, "pirkejo")
+  );
+  const [pardavejoIrodymas, setPardavejoIrodymas] = useState(() =>
+    gautIrodyma(uzsakymas.id, "pardavejo")
+  );
+  const [komponentoKlaida, setKomponentoKlaida] = useState("");
 
   const arPirkejas =
     !!accountas && arTasPatsAdresas(accountas, uzsakymas.pirkejas);
@@ -51,10 +59,10 @@ export function UzsakymoKorta({
   function priskirtKurjeri(e: SyntheticEvent) {
     e.preventDefault();
 
-    setLocalError("");
+    setKomponentoKlaida("");
 
     if (!isAddress(kurjerioAdresas)) {
-      setLocalError("Neteisingas kurjerio adresas.");
+      setKomponentoKlaida("Neteisingas kurjerio adresas.");
       return;
     }
 
@@ -62,7 +70,7 @@ export function UzsakymoKorta({
       arTasPatsAdresas(kurjerioAdresas, uzsakymas.pirkejas) ||
       arTasPatsAdresas(kurjerioAdresas, pardavejas)
     ) {
-      setLocalError("Kurjeris negali būti pirkėjas arba pardavėjas.");
+      setKomponentoKlaida("Kurjeris negali būti pirkėjas arba pardavėjas.");
       return;
     }
 
@@ -73,22 +81,61 @@ export function UzsakymoKorta({
     );
   }
 
-  function pradetGinca(e: SyntheticEvent) {
+  async function pradetGinca(e: SyntheticEvent) {
     e.preventDefault();
 
-    setLocalError("");
+    setKomponentoKlaida("");
 
-    if (!/^0x[0-9a-fA-F]{64}$/.test(irodymuHash)) {
-      setLocalError("Įvesk galiojančią 32 baitų maišą (bytes32).");
+    if (!pirkejoIrodymuTekstas.trim()) {
+      setKomponentoKlaida("Įvesk ginčo įrodymus.");
       return;
     }
 
-    void vykdytTx(
-      "Ginčo pradėjimas",
-      "pradetGinca",
-      [uzsakymas.id, irodymuHash]
-    );
+    const maisa = keccak256(toUtf8Bytes(pirkejoIrodymuTekstas));
+    const pavyko = await vykdytTx("Ginčo pradėjimas", "pradetGinca", [uzsakymas.id, maisa]);
+
+    if (pavyko) {
+      irasytIrodyma(uzsakymas.id, "pirkejo", pirkejoIrodymuTekstas, maisa);
+      setPirkejoIrodymas({
+        tekstas: pirkejoIrodymuTekstas,
+        maisa
+      });
+      setPirkejoIrodymuTekstas("");
+    }
   }
+
+  async function pateiktPardavejoIrodyma(e: SyntheticEvent) {
+    e.preventDefault();
+
+    setKomponentoKlaida("");
+
+    if (!pardavejoIrodymuTekstas.trim()) {
+      setKomponentoKlaida("Įvesk atsakymo įrodymus.");
+      return;
+    }
+
+    const maisa = keccak256(toUtf8Bytes(pardavejoIrodymuTekstas));
+    const pavyko = await vykdytTx("Pardavėjo įrodymų pateikimas", "pateiktPardavejoIrodymuMaisa", [uzsakymas.id, maisa]);
+
+    if (pavyko) {
+      irasytIrodyma(uzsakymas.id, "pardavejo", pardavejoIrodymuTekstas, maisa);
+      setPardavejoIrodymas({
+        tekstas: pardavejoIrodymuTekstas,
+        maisa
+      });
+      setPardavejoIrodymuTekstas("");
+    }
+  }
+
+  const pirkejoIrodymasPatvirtintas =
+    pirkejoIrodymas &&
+    keccak256(toUtf8Bytes(pirkejoIrodymas.tekstas)) ===
+      uzsakymas.pirkejoIrodymuHash;
+
+  const pardavejoIrodymasPatvirtintas =
+    pardavejoIrodymas &&
+    keccak256(toUtf8Bytes(pardavejoIrodymas.tekstas)) ===
+      uzsakymas.pardavejoIrodymuHash;
 
   return (
     <article className="card uzsakymas-card">
@@ -141,8 +188,8 @@ export function UzsakymoKorta({
         </p>
       ))}
 
-      {localError && (
-        <p className="error">{localError}</p>
+      {komponentoKlaida && (
+        <p className="error">{komponentoKlaida}</p>
       )}
 
       {/* pardavėjas patvirtina užsakymą ir paskiria kurjerį */}
@@ -171,7 +218,7 @@ export function UzsakymoKorta({
           onClick={() =>
             void vykdytTx(
               "Užsakymo atšaukimas",
-              "atsauktiUzsakyma",
+              "atsauktUzsakyma",
               [uzsakymas.id]
             )
           }
@@ -217,10 +264,11 @@ export function UzsakymoKorta({
           <form onSubmit={pradetGinca}>
             <h4>Pradėti ginčą</h4>
 
-            <input
-              value={irodymuHash}
-              onChange={(e) => setIrodymuHash(e.target.value)}
-              placeholder="Įrodymų maiša (bytes32)"
+            <textarea
+              value={pirkejoIrodymuTekstas}
+              onChange={(e) => setPirkejoIrodymuTekstas(e.target.value)}
+              placeholder="Aprašykite ginčo priežastį ir pateikite įrodymus"
+              rows={5}
             />
 
             <button disabled={!arGaliVykdytTx}>
@@ -228,6 +276,56 @@ export function UzsakymoKorta({
             </button>
           </form>
         </>
+      )}
+
+      {arPardavejas &&
+        uzsakymas.statusas === 5 &&
+        uzsakymas.pardavejoIrodymuHash ===
+          "0x0000000000000000000000000000000000000000000000000000000000000000" && (
+        <form onSubmit={pateiktPardavejoIrodyma}>
+          <h4>Pateikti atsakymo įrodymus</h4>
+
+          <textarea
+            value={pardavejoIrodymuTekstas}
+            onChange={(e) => setPardavejoIrodymuTekstas(e.target.value)}
+            placeholder="Aprašykite atsakymą ir pateikite įrodymus"
+            rows={5}
+          />
+
+          <button disabled={!arGaliVykdytTx}>
+            Pateikti įrodymus
+          </button>
+        </form>
+      )}
+
+      {(pirkejoIrodymas || pardavejoIrodymas) && (
+        <div className="evidence">
+          <h4>Ginčo įrodymai</h4>
+
+          {pirkejoIrodymas && (
+            <section>
+              <strong>Pirkėjo įrodymai</strong>
+              <p>{pirkejoIrodymas.tekstas}</p>
+              {pirkejoIrodymasPatvirtintas ? (
+                <small>Įrodymai sutampa su blokų grandinėje įrašyta maiša.</small>
+              ) : (
+                <p className="error">Įrodymai nesutampa su blokų grandinėje įrašyta maiša.</p>
+              )}
+            </section>
+          )}
+
+          {pardavejoIrodymas && (
+            <section>
+              <strong>Pardavėjo įrodymai</strong>
+              <p>{pardavejoIrodymas.tekstas}</p>
+              {pardavejoIrodymasPatvirtintas ? (
+                <small>Įrodymai sutampa su blokų grandinėje įrašyta maiša.</small>
+              ) : (
+                <p className="error">Įrodymai nesutampa su blokų grandinėje įrašyta maiša.</p>
+              )}
+            </section>
+          )}
+        </div>
       )}
 
       {/* pirkėjas atšaukia užsakymą, jei nepristatyta laiku */}
@@ -240,7 +338,7 @@ export function UzsakymoKorta({
             onClick={() =>
               void vykdytTx(
                 "Nepristatyto užsakymo atšaukimas",
-                "atsauktiNepristatytaUzsakyma",
+                "atsauktNepristatytaUzsakyma",
                 [uzsakymas.id]
               )
             }
