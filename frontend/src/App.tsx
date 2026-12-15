@@ -7,6 +7,7 @@ import { GincuPsl } from './pages/GincuPsl';
 import Header from './components/Header';
 import { prijungtPinigine } from './services/contract';
 import { KrepselioPsl } from './pages/KrepselioPsl';
+import { ApiePsl } from './pages/ApiePsl';
 
 function AppContent() {
 
@@ -14,9 +15,14 @@ function AppContent() {
       accountas,
       grandinesId,
       arTeisingasTinklas,
-      krepselis,
+      krepselioPozicijos,
       pakeistTinkla
     } = useDapp();
+
+  const krepselioPrekiuSk = krepselioPozicijos.reduce(
+    (suma, { kiekis }) => suma + kiekis,
+    0
+  );
 
   return (
     <BrowserRouter>
@@ -31,7 +37,15 @@ function AppContent() {
             <Link to="/">Prekės</Link>
             <Link to="/uzsakymai">Užsakymai</Link>
             <Link to="/gincai">Ginčai</Link>
-            <Link to="/krepselis">Krepšelis</Link>
+            <Link to="/krepselis">
+              Krepšelis
+              {krepselioPrekiuSk > 0 && (
+                <span className="cart-count">
+                  {krepselioPrekiuSk}
+                </span>
+              )}
+            </Link>
+            <Link to="/apie">Apie</Link>
           </nav>
 
           <Routes>
@@ -39,6 +53,7 @@ function AppContent() {
             <Route path="/uzsakymai" element={<UzsakymuPsl />} />
             <Route path="/gincai" element={<GincuPsl />} />
             <Route path="/krepselis" element={<KrepselioPsl />} />
+            <Route path="/apie" element={<ApiePsl />} />
           </Routes>
       </div>
     </BrowserRouter>

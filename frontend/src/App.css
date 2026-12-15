@@ -35,6 +35,19 @@
   background: #edf3ff;
 }
 
+.cart-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  margin-left: 0.45rem;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 .page {
   display: grid;
   gap: 1.5rem;

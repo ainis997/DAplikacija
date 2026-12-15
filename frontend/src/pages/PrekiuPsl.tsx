@@ -90,19 +90,6 @@ export function PrekiuPsl(
 
       <hr />
 
-      <section className="contract-info">
-        <h2>Sutarties informacija</h2>
-        <p>
-          Sutarties adresas: {KONTRAKTO_ADRESAS}
-        </p>
-        <p>
-          Pardavėjas: {pardavejas || "–"}
-        </p>
-        <p>
-          Ginčų teisėjas: {gincuTeisejas || "–"}
-        </p>
-      </section>
-
       {/* PREKIŲ SĄRAŠAS */}
   
       <section>

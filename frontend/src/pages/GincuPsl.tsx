@@ -36,19 +36,6 @@ export function GincuPsl(
 
       <hr />
 
-      <section className="contract-info">
-        <h2>Sutarties informacija</h2>
-        <p>
-          Sutarties adresas: {KONTRAKTO_ADRESAS}
-        </p>
-        <p>
-          Pardavėjas: {pardavejas || "–"}
-        </p>
-        <p>
-          Ginčų teisėjas: {gincuTeisejas || "–"}
-        </p>
-      </section>
-
       <h2>Ginčai</h2>
 
       <p>...</p>
