@@ -139,6 +139,21 @@
   background: var(--color-danger-background);
 }
 
+.app-shell > .error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.app-shell > .error button {
+  flex-shrink: 0;
+  padding: 0.45rem 0.75rem;
+  color: var(--color-danger);
+  background: #ffffff;
+}
+
 .warning {
   border: 1px solid #f1d58b;
   color: var(--color-warning);

@@ -33,6 +33,7 @@ interface DappoKontekstas {
   prijungtPinigine: () => Promise<void>;
   pakeistTinkla: () => Promise<void>;
   pakrautDuomenis: () => Promise<void>;
+  isvalytiKlaida: () => void;
   vykdytTx: (
     pav: string,
     metodoPav: string,
@@ -68,6 +69,10 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
   const [klaida, setKlaida] = useState<string | null>(null);
   const [txBusena, setTxBusena] = useState(""); // pvz. vykdoma..., įvykdyta
   const [arDbrVykdomaTx, setArDbrVykdomaTx] = useState(false);  // jeigu true, tai UI laikinai išjungs atitinkamus mygtukus
+
+  const isvalytiKlaida = useCallback(() => {
+    setKlaida(null);
+  }, []);
 
   // skirta tam, kad ui'ų galėtų naujint tik naujausi piniginės/kontrakto duomenų atnaujinimai (senesni — ne)
   const piniginesAtnaujinimoNumeris = useRef(0);
@@ -457,6 +462,7 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
       prijungtPinigine,
       pakeistTinkla,
       pakrautDuomenis,
+      isvalytiKlaida,
       vykdytTx,
       pridetKrepselin,
       pasalintIsKrepselio,

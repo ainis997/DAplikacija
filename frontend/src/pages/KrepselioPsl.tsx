@@ -1,13 +1,10 @@
 import { useDapp } from "../hooks/useDapp";
-import { KONTRAKTO_ADRESAS } from "../services/contract";
 import { formatEther } from "ethers";
 
 export function KrepselioPsl(
     //
 ) {
     const {
-      pardavejas,
-      gincuTeisejas,
       txBusena,
       arTeisingasTinklas,
       arGaliVykdytTx,
@@ -32,8 +29,6 @@ export function KrepselioPsl(
           kad galėtum naudotis aplikacija.
         </div>
       )}
-
-      <hr />
 
       {/* KREPŠELIS */}
 

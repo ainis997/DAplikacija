@@ -3,7 +3,6 @@ import { PrekesKorta } from "../components/PrekesKorta";
 import { useDapp } from "../hooks/useDapp";
 import { parseEther } from "ethers";
 import { arTasPatsAdresas, gautKlaidosTeksta } from "../services/pagalb";
-import { KONTRAKTO_ADRESAS } from "../services/contract";
 
 export function PrekiuPsl(
     //
@@ -11,7 +10,6 @@ export function PrekiuPsl(
     const {
       accountas,
       pardavejas,
-      gincuTeisejas,
       prekes,
       txBusena,
       arTeisingasTinklas,

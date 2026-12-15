@@ -1,6 +1,5 @@
 import { UzsakymoKorta } from "../components/UzsakymoKorta";
 import { useDapp } from "../hooks/useDapp";
-import { KONTRAKTO_ADRESAS } from "../services/contract";
 
 export function UzsakymuPsl(
   //
@@ -10,7 +9,6 @@ export function UzsakymuPsl(
     pardavejas,
     gincuTeisejas,
     uzsakymai,
-    klaida,
     txBusena,
     arTeisingasTinklas,
     arGaliVykdytTx,
@@ -23,12 +21,6 @@ export function UzsakymuPsl(
       {txBusena && (
         <div className="message">
           {txBusena}
-        </div>
-      )}
-
-      {klaida && (
-        <div className="error" role="alert">
-          {klaida}
         </div>
       )}
 

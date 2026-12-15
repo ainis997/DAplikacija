@@ -1,4 +1,5 @@
 import './App.css'
+import { useEffect } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { DappoKontekstoTeikejas, useDapp } from './hooks/useDapp';
 import { PrekiuPsl } from './pages/PrekiuPsl';
@@ -16,13 +17,27 @@ function AppContent() {
       grandinesId,
       arTeisingasTinklas,
       krepselioPozicijos,
-      pakeistTinkla
+      pakeistTinkla,
+      klaida,
+      isvalytiKlaida
     } = useDapp();
 
   const krepselioPrekiuSk = krepselioPozicijos.reduce(
     (suma, { kiekis }) => suma + kiekis,
     0
   );
+
+  useEffect(() => {
+    if (!klaida) return;
+
+    const timeris = window.setTimeout(() => {
+      isvalytiKlaida();
+    }, 3000);
+
+    return () => {
+      window.clearTimeout(timeris);
+    }
+  }, [klaida, isvalytiKlaida]);
 
   return (
     <BrowserRouter>
@@ -47,6 +62,15 @@ function AppContent() {
             </Link>
             <Link to="/apie">Apie</Link>
           </nav>
+
+          {klaida && (
+            <div className="error" role="alert">
+              <span>{klaida}</span>
+              <button type="button" onClick={isvalytiKlaida}>
+                Uždaryti
+              </button>
+            </div>
+          )}
 
           <Routes>
             <Route path="/" element={<PrekiuPsl />} />
