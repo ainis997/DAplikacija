@@ -26,6 +26,9 @@ interface DappoKontekstas {
   arDbrVykdomaTx: boolean;
   arTeisingasTinklas: boolean;
   arGaliVykdytTx: boolean;
+  krepselis: Record<number, number>;
+  krepselioPozicijos: Array<{ preke: Preke; kiekis: number }>;
+  krepselioSuma: bigint;
 
   prijungtPinigine: () => Promise<void>;
   pakeistTinkla: () => Promise<void>;
@@ -36,6 +39,9 @@ interface DappoKontekstas {
     argumentai?: unknown[],
     suma?: bigint
   ) => Promise<boolean>;
+  pridetKrepselin: (prekesId: number, kiekis: number) => string | null;
+  pasalintIsKrepselio: (prekesId: number) => void;
+  pirktKrepseli: () => Promise<boolean>;
 }
 
 const DappoKontekstas = createContext<DappoKontekstas | null>(null);
@@ -55,6 +61,7 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
   const [gincuTeisejas, setGincuTeisejas] = useState("");
   const [prekes, setPrekes] = useState<Preke[]>([]);
   const [uzsakymai, setUzsakymai] = useState<Uzsakymas[]>([]);
+  const [krepselis, setKrepselis] = useState<Record<number, number>>({});
 
   // UI būsenos
 
@@ -72,6 +79,18 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
     arTeisingasTinklas && // pasirinktas tinkamas tinklas (HardHat Local)
     !!kontraktas &&  // 
     !arDbrVykdomaTx;  // ar dabar vykdoma tam tikra transakcija
+
+  const krepselioPozicijos = prekes
+    .filter((preke) => (krepselis[preke.id] ?? 0) > 0)
+    .map((preke) => ({
+      preke,
+      kiekis: krepselis[preke.id]
+    }));
+
+  const krepselioSuma = krepselioPozicijos.reduce(
+    (suma, { preke, kiekis }) => suma + preke.kainaWei * BigInt(kiekis),
+    0n
+  );
 
   // callbackai galba nidāt tikint pūnkcijans eraīnan enkraūsnan
   const atnaujintPinigine = useCallback(async (requestAccess = false) => {
@@ -313,6 +332,56 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
     }
   }, [kontraktas, pakrautDuomenis]);
 
+  const pridetKrepselin = useCallback(
+    (prekesId: number, kiekis: number): string | null => {
+      const preke = prekes.find((item) => item.id === prekesId);
+
+      if (!preke || !Number.isInteger(kiekis) || kiekis <= 0) {
+        return "Neteisingas prekės kiekis.";
+      }
+
+      const kiekisBigInt = BigInt(kiekis);
+      const esamasKiekis = BigInt(krepselis[prekesId] ?? 0);
+
+      if (esamasKiekis + kiekisBigInt > preke.likutis) {
+        return "Nepakanka prekės likučio.";
+      }
+
+      setKrepselis((esamasKrepselis) => ({
+        ...esamasKrepselis,
+        [prekesId]: Number(esamasKiekis + kiekisBigInt)
+      }));
+
+      return null;
+    },
+    [krepselis, prekes]
+  );
+
+  const pasalintIsKrepselio = useCallback((prekesId: number) => {
+    setKrepselis((esamasKrepselis) => {
+      const naujasKrepselis = { ...esamasKrepselis };
+      delete naujasKrepselis[prekesId];
+      return naujasKrepselis;
+    });
+  }, []);
+
+  const pirktKrepseli = useCallback(async (): Promise<boolean> => {
+    if (krepselioPozicijos.length === 0) return false;
+
+    const prekiuId = krepselioPozicijos.map(({ preke }) => BigInt(preke.id));
+    const kiekiai = krepselioPozicijos.map(({ kiekis }) => BigInt(kiekis));
+
+    const pavyko = await vykdytTx(
+      "Prekių pirkimas",
+      "pirktPrekes",
+      [prekiuId, kiekiai],
+      krepselioSuma
+    );
+
+    if (pavyko) setKrepselis({});
+    return pavyko;
+  }, [krepselioPozicijos, krepselioSuma, vykdytTx]);
+
   // useEffect(() => {
   //   void atnaujintPinigine(false);
   // }, [atnaujintPinigine]);
@@ -382,10 +451,16 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
       arDbrVykdomaTx,
       arTeisingasTinklas,
       arGaliVykdytTx,
+      krepselis,
+      krepselioPozicijos,
+      krepselioSuma,
       prijungtPinigine,
       pakeistTinkla,
       pakrautDuomenis,
-      vykdytTx
+      vykdytTx,
+      pridetKrepselin,
+      pasalintIsKrepselio,
+      pirktKrepseli
     }}>
       {children}
     </DappoKontekstas.Provider>

@@ -1,3 +1,5 @@
+import "./Header.css";
+
 interface HeaderProps {
     accountas: string | null;
     grandinesId: bigint | null;
@@ -15,9 +17,9 @@ export default function Header({
 }: HeaderProps) {
 
     return (
-        <header>
-            <h1>Prekių pirkimo ir pristatymo sistema</h1>
-            <div className="pinigine">
+        <header className="site-header">
+            <h1>Prekių užsakymo sistema</h1>
+            <div className="wallet-panel">
                 {accountas ? (
                 <p>
                     Prijungta paskyra:

@@ -1,36 +1,19 @@
-import Header from "../components/Header";
 import { useDapp } from "../hooks/useDapp";
-import { KONTRAKTO_ADRESAS, prijungtPinigine } from "../services/contract";
+import { KONTRAKTO_ADRESAS } from "../services/contract";
 
 export function GincuPsl(
   //
 ) {
   const {
-    provideris,
-    kontraktas,
-    accountas,
-    grandinesId,
     pardavejas,
     gincuTeisejas,
-    prekes,
-    uzsakymai,
     klaida,
     txBusena,
-    arDbrVykdomaTx,
-    arTeisingasTinklas,
-    arGaliVykdytTx,
-    vykdytTx,
-    pakeistTinkla
+    arTeisingasTinklas
   } = useDapp();
 
   return (
-    <>
-      <Header
-        accountas={accountas}
-        grandinesId={grandinesId}
-        arTeisingasTinklas={arTeisingasTinklas}
-        prijungtPinigineFja={prijungtPinigine}
-        pakeistTinklaFja={pakeistTinkla} />
+    <main className="page">
 
       {txBusena && (
         <div className="message">
@@ -53,7 +36,7 @@ export function GincuPsl(
 
       <hr />
 
-      <section>
+      <section className="contract-info">
         <h2>Sutarties informacija</h2>
         <p>
           Sutarties adresas: {KONTRAKTO_ADRESAS}
@@ -75,6 +58,6 @@ export function GincuPsl(
           Prekių pirkimo ir pristatymo DApp
         </p>
       </footer>
-    </>
+    </main>
   )
 }

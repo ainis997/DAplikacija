@@ -1,0 +1,77 @@
+.uzsakymas-card {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.uzsakymas-card > p {
+  margin-bottom: 0;
+}
+
+.uzsakymas-card > p strong {
+  color: #344054;
+}
+
+.uzsakymas-card h4 {
+  margin-top: 0.65rem;
+}
+
+.uzsakymas-card form {
+  margin-top: 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.uzsakymas-card form h4 {
+  margin-top: 0;
+}
+
+.uzsakymas-card textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+.order-items {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.order-items p {
+  margin-bottom: 0;
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 0.35rem;
+}
+
+.evidence {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.evidence h4 {
+  margin-bottom: 0;
+}
+
+.evidence section {
+  padding: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.evidence p {
+  margin: 0.45rem 0 0;
+  white-space: pre-wrap;
+}

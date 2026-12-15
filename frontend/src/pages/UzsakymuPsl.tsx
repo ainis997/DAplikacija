@@ -1,37 +1,24 @@
-import Header from "../components/Header";
 import { UzsakymoKorta } from "../components/UzsakymoKorta";
 import { useDapp } from "../hooks/useDapp";
-import { KONTRAKTO_ADRESAS, prijungtPinigine } from "../services/contract";
+import { KONTRAKTO_ADRESAS } from "../services/contract";
 
 export function UzsakymuPsl(
   //
 ) {
   const {
-    provideris,
-    kontraktas,
     accountas,
-    grandinesId,
     pardavejas,
     gincuTeisejas,
-    prekes,
     uzsakymai,
     klaida,
     txBusena,
-    arDbrVykdomaTx,
     arTeisingasTinklas,
     arGaliVykdytTx,
-    vykdytTx,
-    pakeistTinkla
+    vykdytTx
   } = useDapp();
 
   return (
-    <>
-      <Header
-        accountas={accountas}
-        grandinesId={grandinesId}
-        arTeisingasTinklas={arTeisingasTinklas}
-        prijungtPinigineFja={prijungtPinigine}
-        pakeistTinklaFja={pakeistTinkla} />
+    <main className="page">
 
       {txBusena && (
         <div className="message">
@@ -54,7 +41,7 @@ export function UzsakymuPsl(
 
       <hr />
 
-      <section>
+      <section className="contract-info">
         <h2>Sutarties informacija</h2>
         <p>
           Sutarties adresas: {KONTRAKTO_ADRESAS}
@@ -72,17 +59,19 @@ export function UzsakymuPsl(
       <section>
         <h2>Užsakymai</h2>
 
-        {uzsakymai.map((uzsakymas) => (
-          <UzsakymoKorta
-            key={uzsakymas.id}
-            uzsakymas={uzsakymas}
-            accountas={accountas}
-            pardavejas={pardavejas}
-            gincuTeisejas={gincuTeisejas}
-            arGaliVykdytTx={arGaliVykdytTx}
-            vykdytTx={vykdytTx}
-          />
-        ))}
+        <div className="orders-grid">
+          {uzsakymai.map((uzsakymas) => (
+            <UzsakymoKorta
+              key={uzsakymas.id}
+              uzsakymas={uzsakymas}
+              accountas={accountas}
+              pardavejas={pardavejas}
+              gincuTeisejas={gincuTeisejas}
+              arGaliVykdytTx={arGaliVykdytTx}
+              vykdytTx={vykdytTx}
+            />
+          ))}
+        </div>
 
         {uzsakymai.length === 0 && (
           <p>Užsakymų nėra.</p>
@@ -94,6 +83,6 @@ export function UzsakymuPsl(
           Prekių pirkimo ir pristatymo DApp
         </p>
       </footer>
-    </>
+    </main>
   )
 }

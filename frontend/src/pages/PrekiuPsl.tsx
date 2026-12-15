@@ -1,51 +1,35 @@
 import { useState, type SyntheticEvent } from "react";
 import { PrekesKorta } from "../components/PrekesKorta";
 import { useDapp } from "../hooks/useDapp";
-import { formatEther, parseEther } from "ethers";
+import { parseEther } from "ethers";
 import { arTasPatsAdresas, gautKlaidosTeksta } from "../services/pagalb";
-import { KONTRAKTO_ADRESAS, prijungtPinigine } from "../services/contract";
-import Header from "../components/Header";
+import { KONTRAKTO_ADRESAS } from "../services/contract";
 
 export function PrekiuPsl(
     //
 ) {
     const {
-      provideris,
-      kontraktas,
       accountas,
-      grandinesId,
       pardavejas,
       gincuTeisejas,
       prekes,
-      uzsakymai,
-      klaida,
       txBusena,
-      arDbrVykdomaTx,
       arTeisingasTinklas,
       arGaliVykdytTx,
       vykdytTx,
-      pakeistTinkla
+      pridetKrepselin: pridetiKrepselin
     } = useDapp();
 
-    const [krepselis, setKrepselis] = useState<Record<number, number>>({});
-    
     const [naujosPrekesPav, setNaujosPrekesPav] = useState("");
     const [naujosPrekesKaina, setNaujosPrekesKaina] = useState("");
     const [naujosPrekesLikutis, setNaujosPrekesLikutis] = useState("");
 
     const [vietineKlaida, setVietineKlaida] = useState<string | null>(null);
     
-    const krepselioPozicijos = prekes
-        .filter((preke) => (krepselis[preke.id] ?? 0) > 0)
-        .map((preke) => ({
-        preke,
-        kiekis: krepselis[preke.id]
-        }));
-
-    const krepselioSuma = krepselioPozicijos.reduce(
-        (suma, { preke, kiekis }) => suma + preke.kainaWei * BigInt(kiekis),
-        0n
-    );
+    const arPardavejas =
+      !!accountas &&
+      !!pardavejas &&
+      arTasPatsAdresas(accountas, pardavejas);
 
     // ===== NAUJOS PREKĖS PRIDĖJIMAS =====
     
@@ -53,6 +37,10 @@ export function PrekiuPsl(
     e.preventDefault();
 
     try {
+      if (!arPardavejas) {
+        throw new Error("Prekes gali pridėti tik pardavėjas.");
+      }
+
       const kaina = parseEther(naujosPrekesKaina);
       const likutis = BigInt(naujosPrekesLikutis);
 
@@ -73,61 +61,13 @@ export function PrekiuPsl(
 
   // ===== KREPŠELIS IR PREKIŲ PIRKIMAS =====
 
-  function pridetKrepselin(prekesId: number, kiekis: number) {
-    const preke = prekes.find((p) => p.id === prekesId);
-
-    if (!preke || !Number.isInteger(kiekis) || kiekis <= 0) {
-      setVietineKlaida("Neteisingas prekės kiekis.");
-      return;
-    }
-
-    const kiekisBigInt = BigInt(kiekis);
-    const esamasKiekis = BigInt(krepselis[prekesId] ?? 0);  // krepšely
-
-    if (esamasKiekis + kiekisBigInt > preke.likutis) {
-      setVietineKlaida("Nepakanka prekės likučio.");
-      return;
-    }
-
-    setKrepselis((esamasKrepselis) => ({
-      ...esamasKrepselis,
-      [prekesId]: Number(esamasKiekis + kiekisBigInt)
-    }));
-    setVietineKlaida(null);
-  }
-
-  function pasalintIsKrepselio(prekesId: number) {
-    setKrepselis((esamasKrepselis) => {
-      const naujasKrepselis = { ...esamasKrepselis };
-      delete naujasKrepselis[prekesId];
-      return naujasKrepselis;
-    });
-  }
-
-  async function pirktKrepseli() {
-    if (krepselioPozicijos.length === 0) return;
-
-    const prekiuId = krepselioPozicijos.map(({ preke }) => BigInt(preke.id));
-    const kiekiai = krepselioPozicijos.map(({ kiekis }) => BigInt(kiekis));
-
-    const pavyko = await vykdytTx(
-      "Prekių pirkimas",
-      "pirktPrekes",
-      [prekiuId, kiekiai],
-      krepselioSuma
-    );
-
-    if (pavyko) setKrepselis({});
+  function pridetiPrekeKrepselin(prekesId: number, kiekis: number) {
+    const klaida = pridetiKrepselin(prekesId, kiekis);
+    setVietineKlaida(klaida);
   }
 
   return (
-    <>
-      <Header
-        accountas={accountas}
-        grandinesId={grandinesId}
-        arTeisingasTinklas={arTeisingasTinklas}
-        prijungtPinigineFja={prijungtPinigine}
-        pakeistTinklaFja={pakeistTinkla} />
+    <main className="page">
 
       {txBusena && (
         <div className="message">
@@ -150,7 +90,7 @@ export function PrekiuPsl(
 
       <hr />
 
-      <section>
+      <section className="contract-info">
         <h2>Sutarties informacija</h2>
         <p>
           Sutarties adresas: {KONTRAKTO_ADRESAS}
@@ -172,8 +112,10 @@ export function PrekiuPsl(
             <PrekesKorta
             key={preke.id}
             preke={preke}
+            arPardavejas={arPardavejas}
             arGaliVykdytTx={arGaliVykdytTx}
-            pridetKrepselin={pridetKrepselin}
+            pridetKrepselin={pridetiPrekeKrepselin}
+            vykdytTx={vykdytTx}
             />
         ))}
         </div>
@@ -184,7 +126,7 @@ export function PrekiuPsl(
 
       {/* KREPŠELIS */}
 
-      <section className="panel">
+      {/* <section className="panel">
         <h2>Krepšelis</h2>
 
         {krepselioPozicijos.map(({ preke, kiekis }) => (
@@ -201,22 +143,22 @@ export function PrekiuPsl(
         <p>Krepšelis tuščias.</p>
         ) : (
         <>
-          <p><strong>Bendra suma: {formatEther(krepselioSuma)} ETH</strong></p>
-          <button
-          disabled={!arGaliVykdytTx}
-          onClick={() => void pirktKrepseli()}
-          >
-          Pirkti visas prekes
-          </button>
+          <div className="cart-summary">
+            <p><strong>Bendra suma: {formatEther(krepselioSuma)} ETH</strong></p>
+            <button
+              disabled={!arGaliVykdytTx}
+              onClick={() => void pirktKrepseli()}
+            >
+              Pirkti visas prekes
+            </button>
+          </div>
         </>
         )}
-      </section>
+      </section> */}
 
       {/* NAUJOS PREKĖS PRIDĖJIMAS */}
 
-      {accountas &&
-        pardavejas &&
-        arTasPatsAdresas(accountas, pardavejas) && (
+      {arPardavejas && (
         <section className="panel">
           <h2>Pridėti naują prekę</h2>
 
@@ -266,6 +208,6 @@ export function PrekiuPsl(
         )}
 
       <hr />
-    </>
+    </main>
   )
 }

@@ -1,22 +1,66 @@
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import type { Preke } from "../types/tipai";
-import { formatEther } from "ethers";
+import { formatEther, parseEther } from "ethers";
+import { gautKlaidosTeksta } from "../services/pagalb";
+import "./PrekesKorta.css";
 
 interface PrekesKortaProps {
   preke: Preke;
+  arPardavejas: boolean;
   arGaliVykdytTx: boolean;
   pridetKrepselin: (id: number, kiekis: number) => void;
+  vykdytTx: (
+    label: string,
+    method: string,
+    args?: unknown[],
+    value?: bigint
+  ) => Promise<boolean>;
 }
 
 export function PrekesKorta({
   preke,
+  arPardavejas,
   arGaliVykdytTx,
-  pridetKrepselin
+  pridetKrepselin,
+  vykdytTx
 }: PrekesKortaProps) {
   const [kiekis, setKiekis] = useState("1");
+  const [arRedaguojama, setArRedaguojama] = useState(false);
+  const [pav, setPav] = useState(preke.pav);
+  const [kaina, setKaina] = useState(formatEther(preke.kainaWei));
+  const [likutis, setLikutis] = useState(preke.likutis.toString());
+  const [komponentoKlaida, setKomponentoKlaida] = useState("");
+
+  async function atnaujintPreke(e: SyntheticEvent) {
+    e.preventDefault();
+    setKomponentoKlaida("");
+
+    try {
+      if (!arPardavejas) {
+        throw new Error("Prekes gali redaguoti tik pardavėjas.");
+      }
+
+      const kainaWei = parseEther(kaina);
+      const likutisBigInt = BigInt(likutis);
+
+      if (!pav.trim() || kainaWei <= 0n || likutisBigInt < 0n) {
+        throw new Error("Patikrinkite prekės duomenis.");
+      }
+
+      const pavyko = await vykdytTx(
+        "Prekės redagavimas",
+        "atnaujintPreke",
+        [preke.id, pav.trim(), kainaWei, likutisBigInt]
+      );
+
+      if (pavyko) setArRedaguojama(false);
+    } catch (e) {
+      setKomponentoKlaida(gautKlaidosTeksta(e));
+    }
+  }
 
   return (
-    <article className="card">
+    <article className="card product-card">
       <h3>{preke.pav}</h3>
 
       <p>Prekės ID: {preke.id}</p>
@@ -48,6 +92,66 @@ export function PrekesKorta({
           Į krepšelį
         </button>
       </div>
+
+      {arPardavejas && (
+        <div className="product-actions">
+          <button
+            type="button"
+            onClick={() => {
+              if (!arRedaguojama) {
+                setPav(preke.pav);
+                setKaina(formatEther(preke.kainaWei));
+                setLikutis(preke.likutis.toString());
+              }
+              setArRedaguojama((esamaReiksme) => !esamaReiksme);
+              setKomponentoKlaida("");
+            }}
+          >
+            {arRedaguojama ? "Atšaukti" : "Redaguoti"}
+          </button>
+
+          {arRedaguojama && (
+            <form onSubmit={atnaujintPreke}>
+              <label>
+                Pavadinimas
+                <input
+                  value={pav}
+                  onChange={(e) => setPav(e.target.value)}
+                />
+              </label>
+
+              <label>
+                Kaina (ETH)
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={kaina}
+                  onChange={(e) => setKaina(e.target.value)}
+                />
+              </label>
+
+              <label>
+                Likutis
+                <input
+                  type="number"
+                  min="0"
+                  value={likutis}
+                  onChange={(e) => setLikutis(e.target.value)}
+                />
+              </label>
+
+              {komponentoKlaida && (
+                <p className="error">{komponentoKlaida}</p>
+              )}
+
+              <button disabled={!arGaliVykdytTx}>
+                Išsaugoti pakeitimus
+              </button>
+            </form>
+          )}
+        </div>
+      )}
     </article>
   );
 }

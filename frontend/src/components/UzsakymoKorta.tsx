@@ -3,6 +3,7 @@ import type { Uzsakymas } from "../types/tipai";
 import { formatEther, isAddress, keccak256, toUtf8Bytes } from "ethers";
 import { arTasPatsAdresas, formatuotDaton, gautStatusoPav } from "../services/pagalb";
 import { gautIrodyma, irasytIrodyma } from "../services/irodymai";
+import "./UzsakymoKorta.css";
 
 interface UzsakymoKortaProps {
   uzsakymas: Uzsakymas;
@@ -180,13 +181,15 @@ export function UzsakymoKorta({
 
       <h4>Užsakytos prekės</h4>
 
-      {uzsakymas.pozicijos.map((pozic, idx) => (
-        <p key={idx}>
-          Prekė #{pozic.prekesId.toString()} –
-          kiekis: {pozic.kiekis.toString()},
-          vieneto kaina: {formatEther(pozic.vntKaina)} ETH
-        </p>
-      ))}
+      <div className="order-items">
+        {uzsakymas.pozicijos.map((pozic, idx) => (
+          <p key={idx}>
+            Prekė #{pozic.prekesId.toString()} –
+            kiekis: {pozic.kiekis.toString()},
+            vieneto kaina: {formatEther(pozic.vntKaina)} ETH
+          </p>
+        ))}
+      </div>
 
       {komponentoKlaida && (
         <p className="error">{komponentoKlaida}</p>

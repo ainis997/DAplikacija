@@ -1,40 +1,56 @@
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import './App.css'
-import Header from './components/Header'
-import { BrowserProvider, Contract, formatEther, parseEther } from 'ethers';
-import { gautKontrakta, KONTRAKTO_ADRESAS, LOKALIOS_GRANDINES_ID } from './services/contract';
-import type { Preke, Uzsakymas } from './types/tipai';
-import { arTasPatsAdresas, gautKlaidosTeksta } from './services/pagalb';
-import { PrekesKorta } from './components/PrekesKorta';
-import { UzsakymoKorta } from './components/UzsakymoKorta';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
-import { DappoKontekstoTeikejas } from './hooks/useDapp';
+import { DappoKontekstoTeikejas, useDapp } from './hooks/useDapp';
 import { PrekiuPsl } from './pages/PrekiuPsl';
 import { UzsakymuPsl } from './pages/UzsakymuPsl';
 import { GincuPsl } from './pages/GincuPsl';
+import Header from './components/Header';
+import { prijungtPinigine } from './services/contract';
+import { KrepselioPsl } from './pages/KrepselioPsl';
 
-function App() {
+function AppContent() {
+
+  const {
+      accountas,
+      grandinesId,
+      arTeisingasTinklas,
+      krepselis,
+      pakeistTinkla
+    } = useDapp();
 
   return (
-    <DappoKontekstoTeikejas>
-      <BrowserRouter>
-        {/* meniu */}
-        <nav>
-          <Link to="/">Prekės</Link>
-          <Link to="/uzsakymai">Užsakymai</Link>
-          <Link to="/gincai">Ginčai</Link>
-        </nav>
+    <BrowserRouter>
+      <div className="app-shell">
+          <Header
+            accountas={accountas}
+            grandinesId={grandinesId}
+            arTeisingasTinklas={arTeisingasTinklas}
+            prijungtPinigineFja={prijungtPinigine}
+            pakeistTinklaFja={pakeistTinkla} />
+          <nav className="app-nav" aria-label="Pagrindinis meniu">
+            <Link to="/">Prekės</Link>
+            <Link to="/uzsakymai">Užsakymai</Link>
+            <Link to="/gincai">Ginčai</Link>
+            <Link to="/krepselis">Krepšelis</Link>
+          </nav>
 
-        <Routes>
-          <Route path="/" element={<PrekiuPsl />} />
-          <Route path="/uzsakymai" element={<UzsakymuPsl />} />
-          <Route path="/gincai" element={<GincuPsl />} />
-        </Routes>
-      </BrowserRouter>
+          <Routes>
+            <Route path="/" element={<PrekiuPsl />} />
+            <Route path="/uzsakymai" element={<UzsakymuPsl />} />
+            <Route path="/gincai" element={<GincuPsl />} />
+            <Route path="/krepselis" element={<KrepselioPsl />} />
+          </Routes>
+      </div>
+    </BrowserRouter>
+  )
+}
+
+function App() {
+  return (
+    <DappoKontekstoTeikejas>
+      <AppContent />
     </DappoKontekstoTeikejas>
   )
-
-  
 }
 
 export default App
