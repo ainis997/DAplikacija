@@ -1,4 +1,5 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 
 async function main() {
@@ -51,6 +52,7 @@ async function main() {
     // eksportuojam adresą ir ABI
     const isvestis = {
         address: adresas,
+        deploymentId: randomUUID(),
         abi: artefaktas.abi
     };
 

@@ -196,7 +196,7 @@ Ignition modulis sutartį diegia iš `Account #0` (pardavėjas), o `Account #3` 
 - Kompiuterio pelė – 0,02 ETH, likutis 20.
 - Ausinės – 0,08 ETH, likutis 5.
 
-Scenarijus išveda sutarties ir dalyvių adresus. `export_frontend_config.ts` paima sutarties adresą iš `ignition/deployments/chain-31337/deployed_addresses.json`, ABI – iš Hardhat sugeneruoto artefakto, ir atnaujina `frontend/src/contracts/deployment.json`. Sąsaja šį failą importuoja ir iš jo gauna adresą bei ABI. Eksporto komandą reikia pakartoti po kiekvieno sutarties diegimo.
+Scenarijus išveda sutarties ir dalyvių adresus. `export_frontend_config.ts` paima sutarties adresą iš `ignition/deployments/chain-31337/deployed_addresses.json`, ABI – iš Hardhat sugeneruoto artefakto, sugeneruoja unikalų diegimo ID ir atnaujina `frontend/src/contracts/deployment.json`. Sąsaja šį failą importuoja; vietiniai ginčo įrodymai saugomi pagal diegimo ID, todėl po naujo diegimo ankstesni įrodymai nepriskiriami naujiems užsakymams net jei jų ID kartojasi. Eksporto komandą reikia pakartoti po kiekvieno sutarties diegimo.
 
 Vietinis Hardhat tinklas pateikia iš anksto finansuotas paskyras. MetaMask įtraukite demonstravimui reikalingas paskyras importuodami jų privačius raktus iš `hardhat node` terminalo išvesties:
 
@@ -221,7 +221,7 @@ Atverkite Vite terminale nurodytą vietinį adresą (paprastai `http://127.0.0.1
 
 ### 8.7. Demonstracijos grąžinimas į pradinę būseną
 
-Sustabdykite vietinį tinklą `Ctrl+C` klavišais ir paleiskite jį iš naujo pirmajame terminale. Tuomet antrajame terminale iš naujo įdiekite sutartį, paruoškite pradinę būseną ir atnaujinkite sąsajos konfigūraciją:
+Norint pradėti demonstraciją su tuščiu užsakymų sąrašu, vietinio tinklo nestabdykite. Palikus `npx hardhat node` veikti, iš naujo įdiekite sutartį, paruoškite pradinę būseną ir atnaujinkite sąsajos konfigūraciją:
 
 ```bash
 npx hardhat ignition deploy ./ignition/modules/PrekiuPirkimas.ts --network localhost --reset
@@ -229,7 +229,9 @@ npx hardhat run scripts/setup.ts --network localhost
 npx hardhat run scripts/export_frontend_config.ts
 ```
 
-Iš naujo paleidus tinklą, ankstesnė grandinės būsena pašalinama. `--reset` nurodo Ignition iš naujo atlikti diegimą, o `setup.ts` atkuria pradines prekes. Sąsajos Vite serverį galima palikti veikiantį; atnaujinus konfigūracijos failą, naršyklėje perkraukite puslapį.
+`--reset` nurodo Ignition iš naujo atlikti diegimą. Nauja sutartis turi tuščią būseną, o veikiančiame tinkle paskyrų nonce lieka nuoseklūs, todėl MetaMask nereikia iš naujo nustatyti. `setup.ts` atkuria pradines prekes. Sąsajos Vite serverį galima palikti veikiantį; atnaujinus konfigūracijos failą, naršyklėje perkraukite puslapį.
+
+Visą vietinę grandinę paleiskite iš naujo tik tada, kai reikia atkurti ir tinklo paskyrų būseną. Kadangi po paleidimo naudojamas tas pats `chain ID 31337`, MetaMask gali turėti ankstesnės grandinės veiklos įrašų; tokiu atveju išvalykite vietinio tinklo paskyros veiklos duomenis MetaMask arba naudokite kitą `chain ID`.
 
 ## 9. Testavimas
 

@@ -1,3 +1,5 @@
+import deployment from "../contracts/deployment.json";
+
 export type IrodymuTipas = "pirkejo" | "pardavejo";
 
 interface Irodymas {
@@ -5,7 +7,8 @@ interface Irodymas {
   maisa: string;
 }
 
-const IRODYMU_RAKTAS = "prekiu-pirkimas-irodymai";
+const IRODYMU_RAKTAS =
+  `prekiu-pirkimas-irodymai:${deployment.deploymentId}`;
 
 function gautIrodymuSaugykla(): Record<string, Irodymas> {
   const saugykla = localStorage.getItem(IRODYMU_RAKTAS);
