@@ -6,6 +6,7 @@ import type { Preke, Uzsakymas } from "../types/tipai";
 
 export interface ContractDataState {
   pardavejas: string;
+  patvirtintasKurjeris: string;
   gincuTeisejas: string;
   prekes: Preke[];
   uzsakymai: Uzsakymas[];
@@ -18,6 +19,7 @@ export function useContractData(
   rodytiKlaida: (klaida: string) => void
 ): ContractDataState {
   const [pardavejas, setPardavejas] = useState("");
+  const [patvirtintasKurjeris, setPatvirtintasKurjeris] = useState("");
   const [gincuTeisejas, setGincuTeisejas] = useState("");
   const [prekes, setPrekes] = useState<Preke[]>([]);
   const [uzsakymai, setUzsakymai] = useState<Uzsakymas[]>([]);
@@ -30,6 +32,7 @@ export function useContractData(
       setPrekes([]);
       setUzsakymai([]);
       setPardavejas("");
+      setPatvirtintasKurjeris("");
       setGincuTeisejas("");
       return;
     }
@@ -37,6 +40,9 @@ export function useContractData(
     try {
       const gautasKontraktas = gautKontrakta(provideris);
       const pardavejoAdr = await gautasKontraktas.getFunction("pardavejas")();
+      const patvirtintoKurjerioAdr = await gautasKontraktas.getFunction(
+        "patvirtintasKurjeris"
+      )();
       const gincuTeisejoAdr = await gautasKontraktas.getFunction("gincuTeisejas")();
       const prekesIdSkaitliukas = Number(
         await gautasKontraktas.getFunction("prekesIdSkaitliukas")()
@@ -88,6 +94,7 @@ export function useContractData(
       if (atnaujinimoNumeris !== duomenuAtnaujinimoNumeris.current) return;
 
       setPardavejas(String(pardavejoAdr));
+      setPatvirtintasKurjeris(String(patvirtintoKurjerioAdr));
       setGincuTeisejas(String(gincuTeisejoAdr));
       setPrekes(pakrautosPrekes);
       setUzsakymai(pakrautiUzsakymai);
@@ -109,6 +116,7 @@ export function useContractData(
 
   return {
     pardavejas,
+    patvirtintasKurjeris,
     gincuTeisejas,
     prekes,
     uzsakymai,

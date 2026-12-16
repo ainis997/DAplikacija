@@ -12,6 +12,7 @@ export function PrekiuPsl() {
     txBusena,
     arTeisingasTinklas,
     arGaliVykdytTx,
+    arGaliPirktiPrekes,
     vykdytTx,
     pridetKrepselin
   } = useDapp();
@@ -44,12 +45,17 @@ export function PrekiuPsl() {
         </div>
       )}
 
-      <hr />
+      {accountas && !arGaliPirktiPrekes && (
+        <div className="warning">
+          Pardavėjas, kurjeriai ir ginčų teisėjas negali pirkti prekių.
+        </div>
+      )}
 
       <PrekiuSarasas
         prekes={prekes}
         arPardavejas={arPardavejas}
         arGaliVykdytTx={arGaliVykdytTx}
+        arGaliPirktiPrekes={arGaliPirktiPrekes}
         pridetKrepselin={pridetiPrekeKrepselin}
         vykdytTx={vykdytTx}
       />

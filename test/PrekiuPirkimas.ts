@@ -29,7 +29,10 @@ describe("PrekiuPirkimas", function () {
 
         const sutartis = await ethers.deployContract(
             "PrekiuPirkimas",
-            [await gincuTeisejas.getAddress()]
+            [
+                await kurjeris.getAddress(),
+                await gincuTeisejas.getAddress()
+            ]
         );
 
         await sutartis.waitForDeployment();
@@ -149,6 +152,32 @@ describe("PrekiuPirkimas", function () {
             // patikrinam prekių likučius (turėjo sumažėt)
             expect((await sutartis.prekes(1n))[2]).to.equal(8n);
             expect((await sutartis.prekes(2n))[2]).to.equal(17n);
+        });
+
+        it("Ginčų teisėjas negali pirkti prekių", async function () {
+            const { sutartis, gincuTeisejas, kainaA } =
+                await networkHelpers.loadFixture(parengtiSutarti);
+
+            await expect(
+                sutartis.connect(gincuTeisejas).pirktPrekes(
+                    [1n],
+                    [1n],
+                    { value: kainaA }
+                )
+            ).to.revert(ethers);
+        });
+
+        it("Patvirtintas kurjeris negali pirkti prekių", async function () {
+            const { sutartis, kurjeris, kainaA } =
+                await networkHelpers.loadFixture(parengtiSutarti);
+
+            await expect(
+                sutartis.connect(kurjeris).pirktPrekes(
+                    [1n],
+                    [1n],
+                    { value: kainaA }
+                )
+            ).to.revert(ethers);
         });
 
         it("Galima sukurti kelis nepriklausomus užsakymus", async function () {
@@ -517,6 +546,25 @@ describe("PrekiuPirkimas", function () {
 
             await expect(
                 sutartis.patvirtintUzsakyma(1n, await kurjeris.getAddress())
+            ).to.revert(ethers);
+        });
+
+        it("Pardavėjas gali priskirti tik patvirtintą kurjerį", async function () {
+            const {
+                sutartis,
+                pirkejas,
+                kurjeris2,
+                kainaA
+            } = await networkHelpers.loadFixture(parengtiSutarti);
+
+            await sutartis.connect(pirkejas).pirktPrekes(
+                [1n],
+                [1n],
+                { value: kainaA }
+            );
+
+            await expect(
+                sutartis.patvirtintUzsakyma(1n, await kurjeris2.getAddress())
             ).to.revert(ethers);
         });
 

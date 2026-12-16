@@ -17,12 +17,12 @@ Sistemoje numatyti keturi pagrindiniai vaidmenys:
 
 | Dalyvis        | Teisės ir atsakomybės                                                                                                                       |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pardavėjas     | Prideda naujas prekes, keičia jų informaciją bei likučius, patvirtina užsakymus, paskiria kurjerius ir atsiima užbaigtų užsakymų mokėjimus. |
+| Pardavėjas     | Prideda naujas prekes, keičia jų informaciją bei likučius, patvirtina užsakymus, paskiria patvirtintą kurjerį ir atsiima užbaigtų užsakymų mokėjimus. |
 | Pirkėjas       | Perka prekes, apmoka užsakymus, gali atšaukti dar nepatvirtintą užsakymą, patvirtina prekių gavimą ir prireikus inicijuoja ginčą.           |
 | Kurjeris       | Gali patvirtinti tik jam priskirto užsakymo pristatymą.                                                                                     |
 | Ginčų teisėjas | Išnagrinėja inicijuotą ginčą ir priima sprendimą, ar mokėjimas turi būti grąžintas pirkėjui, ar perduotas pardavėjui.                       |
 
-Šioje versijoje naudojamas vienas pardavėjas, kurio adresas nustatomas sutarties diegimo metu. Ginčų teisėjo adresas taip pat perduodamas sutarties konstruktoriui. Pirkėjas ir kurjeris nurodomi atskiriems užsakymams.
+Šioje versijoje naudojamas vienas pardavėjas, kurio adresas nustatomas sutarties diegimo metu. Patvirtinto kurjerio ir ginčų teisėjo adresai taip pat perduodami konstruktoriui. Kiekvienam užsakymui pardavėjas gali priskirti tik šį patvirtintą kurjerį.
 
 ## 3. Verslo proceso eiga
 
@@ -190,7 +190,7 @@ npx hardhat run scripts/setup.ts --network localhost
 npx hardhat run scripts/export_frontend_config.ts
 ```
 
-Ignition modulis sutartį diegia iš `Account #0` (pardavėjas), o `Account #3` adresą perduoda konstruktoriui kaip ginčų teisėją. `setup.ts` patikrina, kad sutartyje dar nėra prekių, ir įkelia tris demonstracines prekes:
+Ignition modulis sutartį diegia iš `Account #0` (pardavėjas), `Account #2` adresą perduoda konstruktoriui kaip patvirtintą kurjerį, o `Account #3` – kaip ginčų teisėją. `setup.ts` patikrina, kad sutartyje dar nėra prekių, ir įkelia tris demonstracines prekes:
 
 - Klaviatūra – 0,05 ETH, likutis 10.
 - Kompiuterio pelė – 0,02 ETH, likutis 20.

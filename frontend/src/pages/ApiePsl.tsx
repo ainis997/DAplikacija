@@ -6,6 +6,7 @@ export function ApiePsl(
 ) {
   const {
     pardavejas,
+    patvirtintasKurjeris,
     gincuTeisejas
   } = useDapp();
 
@@ -18,6 +19,9 @@ export function ApiePsl(
         </p>
         <p>
           Pardavėjas: {pardavejas || "–"}
+        </p>
+        <p>
+          Patvirtintas kurjeris: {patvirtintasKurjeris || "–"}
         </p>
         <p>
           Ginčų teisėjas: {gincuTeisejas || "–"}

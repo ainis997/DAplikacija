@@ -5,9 +5,11 @@ export function KrepselioPsl(
     //
 ) {
     const {
+      accountas,
       txBusena,
       arTeisingasTinklas,
       arGaliVykdytTx,
+      arGaliPirktiPrekes,
       krepselioPozicijos,
       krepselioSuma,
       pasalintIsKrepselio,
@@ -27,6 +29,12 @@ export function KrepselioPsl(
         <div className="warning">
           Prijunk MetaMask prie Hardhat Local tinklo,
           kad galėtum naudotis aplikacija.
+        </div>
+      )}
+
+      {accountas && !arGaliPirktiPrekes && (
+        <div className="warning">
+          Pardavėjas, kurjeriai ir ginčų teisėjas negali pirkti prekių.
         </div>
       )}
 
@@ -52,7 +60,7 @@ export function KrepselioPsl(
           <div className="cart-summary">
             <p><strong>Bendra suma: {formatEther(krepselioSuma)} ETH</strong></p>
             <button
-              disabled={!arGaliVykdytTx}
+              disabled={!arGaliVykdytTx || !arGaliPirktiPrekes}
               onClick={() => void pirktKrepseli()}
             >
               Pirkti visas prekes

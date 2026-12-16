@@ -9,6 +9,7 @@ interface UzsakymoKortaProps {
   uzsakymas: Uzsakymas;
   accountas: string | null;
   pardavejas: string;
+  patvirtintasKurjeris: string;
   gincuTeisejas: string;
   arGaliVykdytTx: boolean;
   vykdytTx: (
@@ -22,6 +23,7 @@ export function UzsakymoKorta({
   uzsakymas,
   accountas,
   pardavejas,
+  patvirtintasKurjeris,
   gincuTeisejas,
   arGaliVykdytTx,
   vykdytTx
@@ -30,6 +32,7 @@ export function UzsakymoKorta({
     uzsakymas,
     accountas,
     pardavejas,
+    patvirtintasKurjeris,
     gincuTeisejas,
     vykdytTx
   });
@@ -48,6 +51,7 @@ export function UzsakymoKorta({
         arGincuTeisejas={veiksmai.arGincuTeisejas}
         arPristatymasPavelavo={veiksmai.arPristatymasPavelavo}
         arPatvirtinimasPavelavo={veiksmai.arPatvirtinimasPavelavo}
+        patvirtintasKurjeris={patvirtintasKurjeris}
         kurjerioAdresas={veiksmai.kurjerioAdresas}
         setKurjerioAdresas={veiksmai.setKurjerioAdresas}
         priskirtKurjeri={veiksmai.priskirtKurjeri}

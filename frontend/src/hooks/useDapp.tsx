@@ -10,6 +10,7 @@ import { useContractData } from "./useContractData";
 import { useTransaction } from "./useTransaction";
 import { useCart } from "./useCart";
 import { useAppNotifications } from "./useAppNotifications";
+import { arTasPatsAdresas } from "../services/pagalb";
 
 export interface DappoKontekstas {
   provideris: BrowserProvider | null;
@@ -17,6 +18,7 @@ export interface DappoKontekstas {
   accountas: string | null;
   grandinesId: bigint | null;
   pardavejas: string;
+  patvirtintasKurjeris: string;
   gincuTeisejas: string;
   prekes: Preke[];
   uzsakymai: Uzsakymas[];
@@ -26,6 +28,7 @@ export interface DappoKontekstas {
   arDbrVykdomaTx: boolean;
   arTeisingasTinklas: boolean;
   arGaliVykdytTx: boolean;
+  arGaliPirktiPrekes: boolean;
   krepselis: Record<number, number>;
   krepselioPozicijos: Array<{ preke: Preke; kiekis: number }>;
   krepselioSuma: bigint;
@@ -65,9 +68,16 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
     notifications.rodytiKlaida,
     notifications.isvalytiKlaida
   );
+  const accountas = wallet.accountas;
+  const arGaliPirktiPrekes =
+    !!accountas &&
+    !arTasPatsAdresas(accountas, contractData.pardavejas) &&
+    !arTasPatsAdresas(accountas, contractData.gincuTeisejas) &&
+    !arTasPatsAdresas(accountas, contractData.patvirtintasKurjeris);
   const cart = useCart(
     wallet.accountas,
     contractData.prekes,
+    arGaliPirktiPrekes,
     transaction.vykdytTx
   );
 
@@ -84,6 +94,7 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
       accountas: wallet.accountas,
       grandinesId: wallet.grandinesId,
       pardavejas: contractData.pardavejas,
+      patvirtintasKurjeris: contractData.patvirtintasKurjeris,
       gincuTeisejas: contractData.gincuTeisejas,
       prekes: contractData.prekes,
       uzsakymai: contractData.uzsakymai,
@@ -93,6 +104,7 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
       arDbrVykdomaTx: transaction.arDbrVykdomaTx,
       arTeisingasTinklas: wallet.arTeisingasTinklas,
       arGaliVykdytTx,
+      arGaliPirktiPrekes,
       krepselis: cart.krepselis,
       krepselioPozicijos: cart.krepselioPozicijos,
       krepselioSuma: cart.krepselioSuma,

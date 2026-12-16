@@ -18,6 +18,7 @@ interface UzsakymoVeiksmaiProps {
   arGincuTeisejas: boolean;
   arPristatymasPavelavo: boolean;
   arPatvirtinimasPavelavo: boolean;
+  patvirtintasKurjeris: string;
   kurjerioAdresas: string;
   setKurjerioAdresas: (adresas: string) => void;
   priskirtKurjeri: (event: SyntheticEvent) => void;
@@ -43,6 +44,7 @@ export function UzsakymoVeiksmai({
   arGincuTeisejas,
   arPristatymasPavelavo,
   arPatvirtinimasPavelavo,
+  patvirtintasKurjeris,
   kurjerioAdresas,
   setKurjerioAdresas,
   priskirtKurjeri,
@@ -54,7 +56,7 @@ export function UzsakymoVeiksmai({
   pateiktPardavejoIrodyma,
   klaida
 }: UzsakymoVeiksmaiProps) {
-  const onKurjerioAdresasChanged = (event: ChangeEvent<HTMLInputElement>) =>
+  const onKurjerioAdresasChanged = (event: ChangeEvent<HTMLSelectElement>) =>
     setKurjerioAdresas(event.target.value);
 
   return (
@@ -64,11 +66,23 @@ export function UzsakymoVeiksmai({
       {arPardavejas && uzsakymas.statusas === UzsakymoStatusas.Uzsakyta && (
         <form onSubmit={priskirtKurjeri}>
           <h4>Paskirti kurjerį</h4>
-          <input
-            value={kurjerioAdresas}
-            onChange={onKurjerioAdresasChanged}
-            placeholder="Kurjerio Ethereum adresas"
-          />
+          <label>
+            Patvirtintas kurjeris
+            <select
+              name="uzsakymo-kurjerio-ivestis"
+              value={kurjerioAdresas}
+              onChange={onKurjerioAdresasChanged}
+            >
+              <option value="" disabled>
+                Pasirinkite patvirtintą kurjerį
+              </option>
+              {patvirtintasKurjeris && (
+                <option value={patvirtintasKurjeris}>
+                  {patvirtintasKurjeris}
+                </option>
+              )}
+            </select>
+          </label>
           <button disabled={!arGaliVykdytTx}>
             Patvirtinti užsakymą
           </button>

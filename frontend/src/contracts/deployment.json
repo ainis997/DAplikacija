@@ -1,9 +1,14 @@
 {
-  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-  "deploymentId": "664920d8-58a2-4868-aca1-946fc0623d22",
+  "address": "0x610178dA211FEF7D417bC0e6FeD39F05609AD788",
+  "deploymentId": "723f66a4-7201-4b5f-9875-7794343d0f09",
   "abi": [
     {
       "inputs": [
+        {
+          "internalType": "address",
+          "name": "_kurjeris",
+          "type": "address"
+        },
         {
           "internalType": "address",
           "name": "_gincuTeisejas",
@@ -525,6 +530,19 @@
       "name": "patvirtintUzsakyma",
       "outputs": [],
       "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "patvirtintasKurjeris",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
       "type": "function"
     },
     {

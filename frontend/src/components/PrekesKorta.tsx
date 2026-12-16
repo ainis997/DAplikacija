@@ -8,6 +8,7 @@ interface PrekesKortaProps {
   preke: Preke;
   arPardavejas: boolean;
   arGaliVykdytTx: boolean;
+  arGaliPirktiPrekes: boolean;
   pridetKrepselin: (id: number, kiekis: number) => void;
   vykdytTx: (
     label: string,
@@ -21,6 +22,7 @@ export function PrekesKorta({
   preke,
   arPardavejas,
   arGaliVykdytTx,
+  arGaliPirktiPrekes,
   pridetKrepselin,
   vykdytTx
 }: PrekesKortaProps) {
@@ -82,6 +84,7 @@ export function PrekesKorta({
         <button
           disabled={
             !arGaliVykdytTx ||
+            !arGaliPirktiPrekes ||
             preke.likutis === 0n ||
             !/^\d+$/.test(kiekis) ||
             BigInt(kiekis || "0") < 1n ||

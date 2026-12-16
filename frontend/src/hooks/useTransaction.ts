@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Contract } from "ethers";
 import { gautKlaidosTeksta } from "../services/errors";
 
@@ -21,6 +21,16 @@ export function useTransaction(
 ): TransactionState {
   const [txBusena, setTxBusena] = useState("");
   const [arDbrVykdomaTx, setArDbrVykdomaTx] = useState(false);
+
+  useEffect(() => {
+    if (!txBusena || arDbrVykdomaTx) return;
+
+    const timeris = window.setTimeout(() => {
+      setTxBusena("");
+    }, 5000);
+
+    return () => window.clearTimeout(timeris);
+  }, [txBusena, arDbrVykdomaTx]);
 
   const vykdytTx = useCallback(async (
     pav: string,

@@ -5,6 +5,7 @@ interface PrekiuSarasasProps {
   prekes: Preke[];
   arPardavejas: boolean;
   arGaliVykdytTx: boolean;
+  arGaliPirktiPrekes: boolean;
   pridetKrepselin: (prekesId: number, kiekis: number) => void;
   vykdytTx: (
     label: string,
@@ -18,6 +19,7 @@ export function PrekiuSarasas({
   prekes,
   arPardavejas,
   arGaliVykdytTx,
+  arGaliPirktiPrekes,
   pridetKrepselin,
   vykdytTx
 }: PrekiuSarasasProps) {
@@ -32,6 +34,7 @@ export function PrekiuSarasas({
             preke={preke}
             arPardavejas={arPardavejas}
             arGaliVykdytTx={arGaliVykdytTx}
+            arGaliPirktiPrekes={arGaliPirktiPrekes}
             pridetKrepselin={pridetKrepselin}
             vykdytTx={vykdytTx}
           />

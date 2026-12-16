@@ -15,6 +15,7 @@ export interface CartState {
 export function useCart(
   accountas: string | null,
   prekes: Preke[],
+  arGaliPirktiPrekes: boolean,
   vykdytTx: (
     pav: string,
     metodoPav: string,
@@ -73,6 +74,10 @@ export function useCart(
 
   const pridetKrepselin = useCallback(
     (prekesId: number, kiekis: number): string | null => {
+      if (!arGaliPirktiPrekes) {
+        return "Ši paskyra negali pirkti prekių.";
+      }
+
       const preke = prekes.find((item) => item.id === prekesId);
 
       if (!preke || !Number.isInteger(kiekis) || kiekis <= 0) {
@@ -93,7 +98,7 @@ export function useCart(
 
       return null;
     },
-    [atnaujintDabartinesPaskyrosKrepseli, krepselis, prekes]
+    [arGaliPirktiPrekes, atnaujintDabartinesPaskyrosKrepseli, krepselis, prekes]
   );
 
   const pasalintIsKrepselio = useCallback((prekesId: number) => {
@@ -105,7 +110,7 @@ export function useCart(
   }, [atnaujintDabartinesPaskyrosKrepseli]);
 
   const pirktKrepseli = useCallback(async (): Promise<boolean> => {
-    if (krepselioPozicijos.length === 0) return false;
+    if (!arGaliPirktiPrekes || krepselioPozicijos.length === 0) return false;
 
     const prekiuId = krepselioPozicijos.map(({ preke }) => BigInt(preke.id));
     const kiekiai = krepselioPozicijos.map(({ kiekis }) => BigInt(kiekis));
@@ -124,6 +129,7 @@ export function useCart(
     return pavyko;
   }, [
     atnaujintDabartinesPaskyrosKrepseli,
+    arGaliPirktiPrekes,
     krepselioPozicijos,
     krepselioSuma,
     vykdytTx

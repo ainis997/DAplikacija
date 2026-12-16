@@ -14,6 +14,7 @@ interface UseUzsakymoKortaParams {
   uzsakymas: Uzsakymas;
   accountas: string | null;
   pardavejas: string;
+  patvirtintasKurjeris: string;
   gincuTeisejas: string;
   vykdytTx: VykdytTx;
 }
@@ -22,6 +23,7 @@ export function useUzsakymoKorta({
   uzsakymas,
   accountas,
   pardavejas,
+  patvirtintasKurjeris,
   gincuTeisejas,
   vykdytTx
 }: UseUzsakymoKortaParams) {
@@ -57,6 +59,11 @@ export function useUzsakymoKorta({
 
     if (!isAddress(kurjerioAdresas)) {
       setKlaida("Neteisingas kurjerio adresas.");
+      return;
+    }
+
+    if (!arTasPatsAdresas(kurjerioAdresas, patvirtintasKurjeris)) {
+      setKlaida("Galima priskirti tik patvirtintą kurjerį.");
       return;
     }
 

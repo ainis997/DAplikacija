@@ -54,11 +54,20 @@ contract PrekiuPirkimas {
     uint public constant PRISTATYMO_TERMINAS = 10 days;
     uint public constant GAVIMO_PATVIRTINIMO_TERMINAS = 2 days;
 
+    address public patvirtintasKurjeris;
     address public gincuTeisejas; // ginčų sprendėjo adresas
 
     // vykdomas diegiant kontraktą blockchainan
-    constructor(address _gincuTeisejas) {
+    constructor(address _kurjeris, address _gincuTeisejas) {
+        require(
+            _kurjeris != address(0) &&
+                _kurjeris != msg.sender &&
+                _kurjeris != _gincuTeisejas,
+            unicode"Netinkamas patvirtintas kurjeris"
+        );
+
         pardavejas = msg.sender;
+        patvirtintasKurjeris = _kurjeris;
         gincuTeisejas = _gincuTeisejas;
     }
 
@@ -170,6 +179,14 @@ contract PrekiuPirkimas {
         uint[] calldata kiekiai
     ) external payable {
         require(msg.sender != pardavejas, unicode"Pardavėjas pirkti negali");
+        require(
+            msg.sender != gincuTeisejas,
+            unicode"Ginčų teisėjas pirkti negali"
+        );
+        require(
+            msg.sender != patvirtintasKurjeris,
+            unicode"Kurjeris pirkti negali"
+        );
         require(prekiuID.length > 0, unicode"Tuščias užsakymas");
         require(
             prekiuID.length == kiekiai.length,
@@ -228,10 +245,10 @@ contract PrekiuPirkimas {
 
         require(u.busena == Busena.Uzsakyta, unicode"Negalima užsakymo būsena");
         require(
-            kurjeris != address(0) &&
+            kurjeris == patvirtintasKurjeris &&
                 kurjeris != u.pirkejas &&
                 kurjeris != pardavejas,
-            unicode"Negalimas kurjeris"
+            unicode"Galima priskirti tik patvirtintą kurjerį"
         );
 
         u.kurjeris = kurjeris;

@@ -58,7 +58,6 @@ function AppContent() {
           <Routes>
             <Route path="/" element={<PrekiuPsl />} />
             <Route path="/uzsakymai" element={<UzsakymuPsl />} />
-            {/* <Route path="/gincai" element={<GincuPsl />} /> */}
             <Route path="/krepselis" element={<KrepselioPsl />} />
             <Route path="/apie" element={<ApiePsl />} />
           </Routes>
