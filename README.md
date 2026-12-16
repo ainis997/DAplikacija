@@ -61,7 +61,7 @@ Atšaukus užsakymą, jo būsena pakeičiama į „Atšaukta“. Pinigų grąži
 
 Jeigu pirkėjas nesutinka su pristatymo rezultatu, jis gali inicijuoti ginčą per pirkėjo gavimo patvirtinimo terminą. Įvedamo įrodymo teksto `keccak256` maiša (`bytes32`) įrašoma į sutartį.
 
-v0.2 sąsajoje ginčo pradėjimas, pardavėjo atsakymas ir sprendimas atliekami užsakymo kortelėje, skiltyje „Užsakymai“ (atskiras ginčų puslapis šiuo metu neįjungtas). Įrodymo tekstas saugomas jį įvedusios naršyklės `localStorage`; jis neįkeliamas į atskirą ar bendrą saugyklą. Išvalius naršyklės duomenis, teksto atkurti nepavyks.
+v0.2 sąsajoje ginčo pradėjimas, pardavėjo atsakymas ir sprendimas atliekami užsakymo kortelėje, skiltyje „Užsakymai“. Įrodymo tekstas saugomas jį įvedusios naršyklės `localStorage`; jis neįkeliamas į atskirą ar bendrą saugyklą. Išvalius naršyklės duomenis, teksto atkurti nepavyks.
 
 Ginčą nagrinėja sutarties diegimo metu nurodytas ginčų teisėjas:
 
@@ -177,7 +177,7 @@ Pirmajame terminale, projekto pagrindiniame kataloge, paleisti vietinį tinklą:
 npx hardhat node
 ```
 
-Tinklo RPC adresas – `http://127.0.0.1:8545`, `chain ID` – `31337` (`0x7a69`). Palikite šį terminalą veikti.
+Tinklo RPC adresas – `http://127.0.0.1:8545`, `chain ID` – `31337` (`0x7a69`). Palikti šį terminalą veikti.
 
 ### 8.5. Sutarties diegimas ir pradinė būsena
 
@@ -196,7 +196,7 @@ Ignition modulis sutartį diegia iš `Account #0` (pardavėjas), o `Account #3` 
 - Kompiuterio pelė – 0,02 ETH, likutis 20.
 - Ausinės – 0,08 ETH, likutis 5.
 
-Scenarijus išveda sutarties ir dalyvių adresus. `export_frontend_config.ts` paima sutarties adresą iš `ignition/deployments/chain-31337/deployed_addresses.json`, ABI – iš Hardhat sugeneruoto artefakto, ir atnaujina `frontend/src/contracts/deployment.json`. Sąsaja šį failą importuoja ir iš jo gauna adresą bei ABI. Eksporto komandą pakartokite po kiekvieno sutarties diegimo.
+Scenarijus išveda sutarties ir dalyvių adresus. `export_frontend_config.ts` paima sutarties adresą iš `ignition/deployments/chain-31337/deployed_addresses.json`, ABI – iš Hardhat sugeneruoto artefakto, ir atnaujina `frontend/src/contracts/deployment.json`. Sąsaja šį failą importuoja ir iš jo gauna adresą bei ABI. Eksporto komandą reikia pakartoti po kiekvieno sutarties diegimo.
 
 Vietinis Hardhat tinklas pateikia iš anksto finansuotas paskyras. MetaMask įtraukite demonstravimui reikalingas paskyras importuodami jų privačius raktus iš `hardhat node` terminalo išvesties:
 
@@ -245,5 +245,4 @@ Patikros šio README atnaujinimo metu:
 
 - `npx hardhat compile` – sėkmingai.
 - `npx hardhat test` – visi 26 testai sėkmingi.
-- `npm --prefix frontend run lint` – komanda baigiasi sėkmingai, tačiau pateikia įspėjimų.
-- `npm --prefix frontend run build` – sėkmingai; Vite pateikia įspėjimą, kad sugeneruotas JavaScript paketas viršija 500 kB.
+- `npm --prefix frontend run build` – sėkmingai.
