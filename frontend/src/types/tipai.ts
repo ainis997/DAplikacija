@@ -11,6 +11,16 @@ export type UzsakymoPozicija = {
   vntKaina: bigint;
 };
 
+export const UzsakymoStatusas = {
+  Uzsakyta: 0,
+  Patvirtinta: 1,
+  Pristatyta: 2,
+  Baigta: 3,
+  Atsaukta: 4,
+  Gince: 5,
+  GincasPirkejoNaudai: 6
+} as const;
+
 export type Uzsakymas = {
   id: number;
   pirkejas: string;
