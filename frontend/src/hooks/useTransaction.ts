@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Contract } from "ethers";
-import { gautKlaidosTeksta } from "../services/pagalb";
+import { gautKlaidosTeksta } from "../services/errors";
 
 export interface TransactionState {
   txBusena: string;
@@ -16,7 +16,8 @@ export interface TransactionState {
 export function useTransaction(
   kontraktas: Contract | null,
   pakrautDuomenis: () => Promise<void>,
-  setKlaida: (klaida: string | null) => void
+  rodytiKlaida: (klaida: string) => void,
+  isvalytiKlaida: () => void
 ): TransactionState {
   const [txBusena, setTxBusena] = useState("");
   const [arDbrVykdomaTx, setArDbrVykdomaTx] = useState(false);
@@ -28,12 +29,12 @@ export function useTransaction(
     suma?: bigint
   ): Promise<boolean> => {
     if (!kontraktas) {
-      setKlaida("Pirmiausia prijunk MetaMask prie tinkamos paskyros ir tinklo.");
+      rodytiKlaida("Pirmiausia prijunk MetaMask prie tinkamos paskyros ir tinklo.");
       return false;
     }
 
     setArDbrVykdomaTx(true);
-    setKlaida(null);
+    isvalytiKlaida();
     setTxBusena(`${pav}: laukiamas patvirtinimas MetaMask...`);
 
     try {
@@ -53,13 +54,13 @@ export function useTransaction(
       await pakrautDuomenis();
       return true;
     } catch (error) {
-      setKlaida(gautKlaidosTeksta(error));
+      rodytiKlaida(gautKlaidosTeksta(error));
       setTxBusena("");
       return false;
     } finally {
       setArDbrVykdomaTx(false);
     }
-  }, [kontraktas, pakrautDuomenis, setKlaida]);
+  }, [kontraktas, pakrautDuomenis, rodytiKlaida, isvalytiKlaida]);
 
   return {
     txBusena,

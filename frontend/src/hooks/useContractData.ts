@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserProvider } from "ethers";
 import { gautKontrakta } from "../services/contract";
-import { gautKlaidosTeksta } from "../services/pagalb";
+import { gautKlaidosTeksta } from "../services/errors";
 import type { Preke, Uzsakymas } from "../types/tipai";
 
 export interface ContractDataState {
@@ -15,7 +15,7 @@ export interface ContractDataState {
 export function useContractData(
   provideris: BrowserProvider | null,
   arTeisingasTinklas: boolean,
-  setKlaida: (klaida: string | null) => void
+  rodytiKlaida: (klaida: string) => void
 ): ContractDataState {
   const [pardavejas, setPardavejas] = useState("");
   const [gincuTeisejas, setGincuTeisejas] = useState("");
@@ -93,10 +93,10 @@ export function useContractData(
       setUzsakymai(pakrautiUzsakymai);
     } catch (error) {
       if (atnaujinimoNumeris === duomenuAtnaujinimoNumeris.current) {
-        setKlaida("Nepavyko nuskaityti sutarties duomenų: " + gautKlaidosTeksta(error));
+        rodytiKlaida("Nepavyko nuskaityti sutarties duomenų: " + gautKlaidosTeksta(error));
       }
     }
-  }, [provideris, arTeisingasTinklas, setKlaida]);
+  }, [provideris, arTeisingasTinklas, rodytiKlaida]);
 
   useEffect(() => {
     const atnaujinimoNumerisRef = duomenuAtnaujinimoNumeris;

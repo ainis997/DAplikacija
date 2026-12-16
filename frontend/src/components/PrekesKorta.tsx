@@ -1,7 +1,7 @@
 import { useState, type SyntheticEvent } from "react";
 import type { Preke } from "../types/tipai";
 import { formatEther, parseEther } from "ethers";
-import { gautKlaidosTeksta } from "../services/pagalb";
+import { gautKlaidosTeksta } from "../services/errors";
 import "./PrekesKorta.css";
 
 interface PrekesKortaProps {

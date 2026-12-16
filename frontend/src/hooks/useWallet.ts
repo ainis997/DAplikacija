@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserProvider, Contract } from "ethers";
 import { gautKontrakta, LOKALIOS_GRANDINES_ID } from "../services/contract";
-import { gautKlaidosTeksta } from "../services/pagalb";
+import { gautKlaidosTeksta } from "../services/errors";
 
 export interface WalletState {
   provideris: BrowserProvider | null;
@@ -14,7 +14,8 @@ export interface WalletState {
 }
 
 export function useWallet(
-  setKlaida: (klaida: string | null) => void
+  rodytiKlaida: (klaida: string) => void,
+  isvalytiKlaida: () => void
 ): WalletState {
   const [provideris, setProvideris] = useState<BrowserProvider | null>(null);
   const [kontraktas, setKontraktas] = useState<Contract | null>(null);
@@ -33,7 +34,7 @@ export function useWallet(
         setProvideris(null);
         setKontraktas(null);
         setGrandinesId(null);
-        setKlaida("MetaMask nerasta.");
+        rodytiKlaida("MetaMask nerasta.");
         return;
       }
 
@@ -55,7 +56,7 @@ export function useWallet(
       setGrandinesId(esamosGrandinesId);
       setAccountas(paskyra);
       setKontraktas(kontraktasSuSigneriu);
-      setKlaida(null);
+      isvalytiKlaida();
     } catch (error) {
       if (atnaujinimoNumeris !== piniginesAtnaujinimoNumeris.current) return;
 
@@ -66,9 +67,9 @@ export function useWallet(
         setGrandinesId(null);
       }
 
-      setKlaida(gautKlaidosTeksta(error));
+      rodytiKlaida(gautKlaidosTeksta(error));
     }
-  }, [setKlaida]);
+  }, [rodytiKlaida, isvalytiKlaida]);
 
   const prijungtPinigine = useCallback(async () => {
     await atnaujintPinigine(true);
@@ -76,7 +77,7 @@ export function useWallet(
 
   const pakeistTinkla = useCallback(async () => {
     if (!window.ethereum) {
-      setKlaida("MetaMask nerasta.");
+      rodytiKlaida("MetaMask nerasta.");
       return;
     }
 
@@ -89,7 +90,7 @@ export function useWallet(
       const klaidosKodas = (error as { code?: number | string }).code;
 
       if (klaidosKodas !== 4902) {
-        setKlaida(gautKlaidosTeksta(error));
+        rodytiKlaida(gautKlaidosTeksta(error));
         return;
       }
 
@@ -108,13 +109,13 @@ export function useWallet(
           }]
         });
       } catch (addError) {
-        setKlaida(gautKlaidosTeksta(addError));
+        rodytiKlaida(gautKlaidosTeksta(addError));
         return;
       }
     }
 
     await atnaujintPinigine(false);
-  }, [atnaujintPinigine, setKlaida]);
+  }, [atnaujintPinigine, rodytiKlaida]);
 
   useEffect(() => {
     const ethereum = window.ethereum;

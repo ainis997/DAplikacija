@@ -92,12 +92,17 @@ export function useUzsakymoKorta({
     );
 
     if (pavyko) {
-      irasytIrodyma(
+      const irasyta = irasytIrodyma(
         uzsakymas.id,
         "pirkejo",
         pirkejoIrodymuTekstas,
         maisa
       );
+
+      if (!irasyta) {
+        setKlaida("Blokų grandinėje įrašyta maiša, bet įrodymai nepavyko išsaugoti naršyklėje.");
+      }
+
       setPirkejoIrodymas({
         tekstas: pirkejoIrodymuTekstas,
         maisa
@@ -123,12 +128,17 @@ export function useUzsakymoKorta({
     );
 
     if (pavyko) {
-      irasytIrodyma(
+      const irasyta = irasytIrodyma(
         uzsakymas.id,
         "pardavejo",
         pardavejoIrodymuTekstas,
         maisa
       );
+
+      if (!irasyta) {
+        setKlaida("Blokų grandinėje įrašyta maiša, bet įrodymai nepavyko išsaugoti naršyklėje.");
+      }
+
       setPardavejoIrodymas({
         tekstas: pardavejoIrodymuTekstas,
         maisa

@@ -1,5 +1,4 @@
 import './App.css'
-import { useEffect } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { DappoKontekstoTeikejas, useDapp } from './hooks/useDapp';
 import { PrekiuPsl } from './pages/PrekiuPsl';
@@ -8,6 +7,7 @@ import Header from './components/Header';
 import { prijungtPinigine } from './services/contract';
 import { KrepselioPsl } from './pages/KrepselioPsl';
 import { ApiePsl } from './pages/ApiePsl';
+import { AppErrorAlert } from './components/AppErrorAlert';
 
 function AppContent() {
 
@@ -25,18 +25,6 @@ function AppContent() {
     (suma, { kiekis }) => suma + kiekis,
     0
   );
-
-  useEffect(() => {
-    if (!klaida) return;
-
-    const timeris = window.setTimeout(() => {
-      isvalytiKlaida();
-    }, 3000);
-
-    return () => {
-      window.clearTimeout(timeris);
-    }
-  }, [klaida, isvalytiKlaida]);
 
   return (
     <BrowserRouter>
@@ -62,14 +50,10 @@ function AppContent() {
             <Link to="/apie">Apie</Link>
           </nav>
 
-          {klaida && (
-            <div className="error" role="alert">
-              <span>{klaida}</span>
-              <button type="button" onClick={isvalytiKlaida}>
-                Uždaryti
-              </button>
-            </div>
-          )}
+          <AppErrorAlert
+            klaida={klaida}
+            onClose={isvalytiKlaida}
+          />
 
           <Routes>
             <Route path="/" element={<PrekiuPsl />} />

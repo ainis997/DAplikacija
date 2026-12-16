@@ -30,36 +30,3 @@ export function formatuotDaton(timestampas: bigint): string {
 }
 
 // reik nes meta unknown tipą, tai reik iš gauto obj gražiai išimt tekstą
-export function gautKlaidosTeksta(error: unknown): string {
-
-  const e = error as any;
-
-  if (e?.code === 4001 || e?.code === "ACTION_REJECTED") {
-    return "Transakcija buvo atmesta MetaMask piniginėje.";
-  }
-
-  const rpcPranesimas = e?.data?.message;
-
-  if (typeof rpcPranesimas === "string") {
-    const revertavimoPriezastis = rpcPranesimas.match(
-      /reverted with reason string '(.+)'$/
-    );
-
-    return revertavimoPriezastis?.[1] ?? rpcPranesimas;
-  }
-
-  if (
-    e?.code === -32603 &&
-    typeof e?.message === "string" &&
-    e.message.toLowerCase().includes("failed to fetch")
-  ) {
-    return "Nepavyko prisijungti prie Hardhat Local tinklo. Patikrinkite, ar Hardhat node veikia adresu http://127.0.0.1:8545.";
-  }
-
-  return (
-    e?.reason ||
-    e?.shortMessage ||
-    e?.message ||
-    "Įvyko nežinoma klaida."
-  );
-}

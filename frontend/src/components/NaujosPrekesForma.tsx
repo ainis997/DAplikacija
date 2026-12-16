@@ -1,6 +1,6 @@
 import { useState, type SyntheticEvent } from "react";
 import { parseEther } from "ethers";
-import { gautKlaidosTeksta } from "../services/pagalb";
+import { gautKlaidosTeksta } from "../services/errors";
 
 interface NaujosPrekesFormaProps {
   arGaliVykdytTx: boolean;

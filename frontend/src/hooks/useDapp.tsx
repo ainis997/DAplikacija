@@ -1,8 +1,6 @@
 import {
   createContext,
-  useCallback,
   useContext,
-  useState,
   type ReactNode
 } from "react";
 import { BrowserProvider, Contract } from "ethers";
@@ -11,6 +9,7 @@ import { useWallet } from "./useWallet";
 import { useContractData } from "./useContractData";
 import { useTransaction } from "./useTransaction";
 import { useCart } from "./useCart";
+import { useAppNotifications } from "./useAppNotifications";
 
 export interface DappoKontekstas {
   provideris: BrowserProvider | null;
@@ -22,6 +21,7 @@ export interface DappoKontekstas {
   prekes: Preke[];
   uzsakymai: Uzsakymas[];
   klaida: string | null;
+  rodytiKlaida: (klaida: string) => void;
   txBusena: string;
   arDbrVykdomaTx: boolean;
   arTeisingasTinklas: boolean;
@@ -48,21 +48,22 @@ export interface DappoKontekstas {
 const DappoKontekstas = createContext<DappoKontekstas | null>(null);
 
 export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
-  const [klaida, setKlaida] = useState<string | null>(null);
-  const isvalytiKlaida = useCallback(() => {
-    setKlaida(null);
-  }, []);
+  const notifications = useAppNotifications();
 
-  const wallet = useWallet(setKlaida);
+  const wallet = useWallet(
+    notifications.rodytiKlaida,
+    notifications.isvalytiKlaida
+  );
   const contractData = useContractData(
     wallet.provideris,
     wallet.arTeisingasTinklas,
-    setKlaida
+    notifications.rodytiKlaida
   );
   const transaction = useTransaction(
     wallet.kontraktas,
     contractData.pakrautDuomenis,
-    setKlaida
+    notifications.rodytiKlaida,
+    notifications.isvalytiKlaida
   );
   const cart = useCart(
     wallet.accountas,
@@ -86,7 +87,8 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
       gincuTeisejas: contractData.gincuTeisejas,
       prekes: contractData.prekes,
       uzsakymai: contractData.uzsakymai,
-      klaida,
+      klaida: notifications.klaida,
+      rodytiKlaida: notifications.rodytiKlaida,
       txBusena: transaction.txBusena,
       arDbrVykdomaTx: transaction.arDbrVykdomaTx,
       arTeisingasTinklas: wallet.arTeisingasTinklas,
@@ -97,7 +99,7 @@ export function DappoKontekstoTeikejas({ children }: { children: ReactNode }) {
       prijungtPinigine: wallet.prijungtPinigine,
       pakeistTinkla: wallet.pakeistTinkla,
       pakrautDuomenis: contractData.pakrautDuomenis,
-      isvalytiKlaida,
+      isvalytiKlaida: notifications.isvalytiKlaida,
       vykdytTx: transaction.vykdytTx,
       pridetKrepselin: cart.pridetKrepselin,
       pasalintIsKrepselio: cart.pasalintIsKrepselio,

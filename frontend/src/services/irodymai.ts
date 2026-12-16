@@ -11,11 +11,19 @@ const IRODYMU_RAKTAS =
   `prekiu-pirkimas-irodymai:${deployment.deploymentId}`;
 
 function gautIrodymuSaugykla(): Record<string, Irodymas> {
-  const saugykla = localStorage.getItem(IRODYMU_RAKTAS);
+  try {
+    const saugykla = localStorage.getItem(IRODYMU_RAKTAS);
+    if (!saugykla) return {};
 
-  if (!saugykla) return {};
-
-  return JSON.parse(saugykla) as Record<string, Irodymas>;
+    const isaugotiIrodymai = JSON.parse(saugykla) as unknown;
+    return typeof isaugotiIrodymai === "object" &&
+      isaugotiIrodymai !== null &&
+      !Array.isArray(isaugotiIrodymai)
+      ? isaugotiIrodymai as Record<string, Irodymas>
+      : {};
+  } catch {
+    return {};
+  }
 }
 
 function gautRaktoDali(
@@ -37,12 +45,17 @@ export function irasytIrodyma(
   tipas: IrodymuTipas,
   tekstas: string,
   maisa: string
-): void {
-  const saugykla = gautIrodymuSaugykla();
-  saugykla[gautRaktoDali(uzsakymoId, tipas)] = {
-    tekstas,
-    maisa
-  };
+): boolean {
+  try {
+    const saugykla = gautIrodymuSaugykla();
+    saugykla[gautRaktoDali(uzsakymoId, tipas)] = {
+      tekstas,
+      maisa
+    };
 
-  localStorage.setItem(IRODYMU_RAKTAS, JSON.stringify(saugykla));
+    localStorage.setItem(IRODYMU_RAKTAS, JSON.stringify(saugykla));
+    return true;
+  } catch {
+    return false;
+  }
 }
