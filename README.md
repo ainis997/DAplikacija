@@ -1,15 +1,15 @@
 # Prekių pirkimo ir pristatymo sistema
 
-**Projekto versija:** v0.1  
-**Technologijos:** Solidity, Hardhat 3, Ethers.js, TypeScript
+**Projekto versija:** v0.2
+**Technologijos:** Solidity, Hardhat 3, Ethers.js, TypeScript, React, Vite, MetaMask
 
 ## 1. Projekto aprašymas
 
-Projekto tikslas – sukurti decentralizuotą prekių pirkimo ir pristatymo sistemą, kurioje pirkimo procesą, mokėjimų laikymą ir jų išmokėjimą valdo Ethereum blokų grandinėje įdiegta išmanioji sutartis.
+Projektas – decentralizuota prekių pirkimo ir pristatymo sistema. Pirkimo procesą, mokėjimų laikymą bei jų išmokėjimą valdo testinėje Ethereum blokų grandinėje įdiegta išmanioji sutartis, o su ja sąveikaujama per React naudotojo sąsają ir MetaMask piniginę.
 
-Sistema leidžia pardavėjui skelbti prekes ir jų kainas, pirkėjui įsigyti vieną ar kelias prekes, o kurjeriui patvirtinti užsakymo pristatymą. Pirkėjo sumokėti pinigai perduodami išmaniajai sutarčiai ir joje laikomi iki užsakymo užbaigimo. Pardavėjas gali atsiimti mokėjimą tik įvykdžius nustatytas sąlygas.
+Sąsajoje galima peržiūrėti ir redaguoti (tik pardavėjui) prekes, sudėti jas į paskyrai skirtą pirkinių krepšelį, sukurti apmokėtą užsakymą ir atlikti užsakymo veiksmus pagal prijungtos paskyros vaidmenį. Pirkėjo sumokėti pinigai laikomi sutartyje iki užsakymo užbaigimo arba grąžinimo.
 
-Projektas papildomai išplečia įprastą pirkimo ir pristatymo procesą: palaikomi keli nepriklausomi užsakymai, pristatymo ir gavimo patvirtinimo terminai bei ginčų sprendimas.
+Projektas palaiko kelis nepriklausomus užsakymus, pristatymo ir gavimo patvirtinimo terminus, lėšų grąžinimą bei ginčų sprendimą.
 
 ## 2. Dalyviai ir jų teisės
 
@@ -59,9 +59,11 @@ Atšaukus užsakymą, jo būsena pakeičiama į „Atšaukta“. Pinigų grąži
 
 ### 3.5. Ginčų sprendimas
 
-Jeigu pirkėjas nesutinka su pristatymo rezultatu, jis gali inicijuoti ginčą per pirkėjo gavimo patvirtinimo terminą. Inicijuodamas ginčą pirkėjas pateikia įrodymų maišos reikšmę (`bytes32`), kuri gali būti naudojama išorinėje įrodymų saugykloje laikomiems duomenims identifikuoti.
+Jeigu pirkėjas nesutinka su pristatymo rezultatu, jis gali inicijuoti ginčą per pirkėjo gavimo patvirtinimo terminą. Įvedamo įrodymo teksto `keccak256` maiša (`bytes32`) įrašoma į sutartį.
 
-Ginčą nagrinėja iš anksto nurodytas ginčų teisėjas:
+v0.2 sąsajoje ginčo pradėjimas, pardavėjo atsakymas ir sprendimas atliekami užsakymo kortelėje, skiltyje „Užsakymai“ (atskiras ginčų puslapis šiuo metu neįjungtas). Įrodymo tekstas saugomas jį įvedusios naršyklės `localStorage`; jis neįkeliamas į atskirą ar bendrą saugyklą. Išvalius naršyklės duomenis, teksto atkurti nepavyks.
+
+Ginčą nagrinėja sutarties diegimo metu nurodytas ginčų teisėjas:
 
 - Jeigu sprendimas priimamas pirkėjo naudai, užsakymo būsena pakeičiama į „Ginčas išspręstas pirkėjo naudai“, o pirkėjas gali susigrąžinti mokėjimą.
 - Jeigu sprendimas priimamas pardavėjo naudai, užsakymas užbaigiamas ir pardavėjas gali atsiimti mokėjimą.
@@ -125,81 +127,78 @@ Papildomos proceso šakos:
 - Sistemoje naudojamas vienas pardavėjas, nustatomas sutarties diegimo metu. Keli pirkėjai ir kurjeriai gali naudotis sistema nepriklausomai vienas nuo kito.
 - Išmanioji sutartis negali fiziškai patikrinti, ar prekės buvo išsiųstos arba pristatytos. Ji remiasi pardavėjo, kurjerio ir pirkėjo atliekamais patvirtinimais.
 - Ginčų teisėjas yra patikimas trečiasis asmuo, kurio adresas nustatomas diegiant sutartį. Jo sprendimas vykdomas išmaniosios sutarties nustatyta tvarka.
-- Įrodymų maiša saugoma blokų grandinėje, tačiau patys įrodymai turi būti laikomi išorinėje saugykloje.
+- Įrodymų maišos saugomos blokų grandinėje, o įrodymų tekstas – tik juos įvedusios naršyklės `localStorage`; v0.2 nenaudoja bendros išorinės įrodymų saugyklos.
 - Blokų grandinė pati nevykdo funkcijų pasibaigus terminui. Tam reikalingas atskiras naudotojo transakcijos iškvietimas.
 - Po pristatymo termino atšaukus užsakymą prekių likutis automatiškai neatkuriamas, nes negalima patikimai nustatyti, ar prekės nebuvo išsiųstos.
 
 ## 7. Naudojamos technologijos
 
-- Solidity – išmaniosios sutarties programavimui.
-- Hardhat 3 – kūrimo aplinkai, vietiniam Ethereum tinklui, testavimui ir sutarties diegimui.
-- Ethers.js – sąveikai su išmaniąja sutartimi.
-- TypeScript – diegimo, pradinės konfigūracijos ir automatinių testų scenarijams.
-- Mocha ir Chai – automatiniams testams.
+- Solidity 0.8.34 – išmaniajai sutarčiai (versija nustatyta `hardhat.config.ts`).
+- Hardhat 3.22.0 ir Hardhat Ignition 3.1.10 – kompiliavimui, vietiniam tinklui, testams ir diegimui.
+- Ethers.js 6.17.0 – sąveikai su sutartimi.
+- TypeScript 6.0.3 (sutarties projektas), TypeScript 7.0.2 (sąsaja).
+- React 19.3.1 ir Vite 8.4.2 – interneto sąsajai.
+- Mocha 12.0.3 ir Chai 6.3.0 – automatiniams sutarties testams.
 
 ## 8. Projekto paleidimas
 
 ### 8.1. Reikalavimai
 
-Prieš paleidžiant projektą turi būti įdiegta:
-
-- Node.js (v22.13.0 arba naujesnė versija)
-- npm
+Patikrinta aplinka: Node.js v26.13.1 ir npm 11.20.0. Projektui reikia Node.js v22.13.0 arba naujesnės versijos ir npm. Sutarties bei sąsajos dalys turi atskirus `package-lock.json` failus.
 
 ### 8.2. Priklausomybių įdiegimas
 
-Atsisiuntus projektą, pagrindiniame projekto kataloge vykdyti:
+Atsisiuntus projektą, pagrindiniame projekto kataloge įdiegti sutarties projekto priklausomybes:
 
 ```bash
-npm install
+npm ci
 ```
 
-### 8.3. Išmaniosios sutarties kompiliavimas
+Sąsajos priklausomybes įdiegti iš pagrindinio katalogo:
+
+```bash
+npm ci --prefix frontend
+```
+
+### 8.3. Sutarties kompiliavimas ir testai
 
 ```bash
 npx hardhat compile
-```
-
-### 8.4. Automatinių testų paleidimas
-
-```bash
 npx hardhat test
 ```
 
-### 8.5. Vietinio tinklo paleidimas
+Testai vykdomi atskirame laikinos būsenos Hardhat tinkle; jiems nereikia paleisti `npx hardhat node`.
 
-Pirmajame terminale paleisti vietinį Hardhat tinklą:
+### 8.4. Vietinio tinklo paleidimas
+
+Pirmajame terminale, projekto pagrindiniame kataloge, paleisti vietinį tinklą:
 
 ```bash
 npx hardhat node
 ```
 
-### 8.6. Išmaniosios sutarties įdiegimas
+Tinklo RPC adresas – `http://127.0.0.1:8545`, `chain ID` – `31337` (`0x7a69`). Palikite šį terminalą veikti.
 
-Atidaryti antrą terminalą projekto kataloge ir vykdyti:
+### 8.5. Sutarties diegimas ir pradinė būsena
 
-```bash
-npx hardhat ignition deploy ./ignition/modules/PrekiuPirkimas.ts --network localhost
-```
-
-Diegimo metu ginčų teisėjo adresas perduodamas sutarties konstruktoriui, o pardavėjo adresu tampa sutartį diegianti paskyra.
-
-### 8.7. Pradinės konfigūracijos paleidimas
-
-Po sutarties įdiegimo paleisti:
+Antrajame terminale, projekto pagrindiniame kataloge, kompiliuoti sutartį, įdiegti ją į vietinį tinklą ir paruošti demonstracinę pradinę būseną:
 
 ```bash
+npx hardhat compile
+npx hardhat ignition deploy ./ignition/modules/PrekiuPirkimas.ts --network localhost --reset
 npx hardhat run scripts/setup.ts --network localhost
+npx hardhat run scripts/export_frontend_config.ts
 ```
 
-Pradinės konfigūracijos scenarijus:
+Ignition modulis sutartį diegia iš `Account #0` (pardavėjas), o `Account #3` adresą perduoda konstruktoriui kaip ginčų teisėją. `setup.ts` patikrina, kad sutartyje dar nėra prekių, ir įkelia tris demonstracines prekes:
 
-- Prideda kelias demonstracines prekes.
-- Priskiria vietinio Hardhat tinklo paskyras demonstravimo vaidmenims.
-- Išveda pardavėjo, pirkėjo, kurjerio ir ginčų teisėjo adresus.
-- Išveda įdiegtos sutarties adresą.
+- Klaviatūra – 0,05 ETH, likutis 10.
+- Kompiuterio pelė – 0,02 ETH, likutis 20.
+- Ausinės – 0,08 ETH, likutis 5.
 
-Demonstravimo paskyrų išdėstymas:
+Scenarijus išveda sutarties ir dalyvių adresus. `export_frontend_config.ts` paima sutarties adresą iš `ignition/deployments/chain-31337/deployed_addresses.json`, ABI – iš Hardhat sugeneruoto artefakto, ir atnaujina `frontend/src/contracts/deployment.json`. Sąsaja šį failą importuoja ir iš jo gauna adresą bei ABI. Eksporto komandą pakartokite po kiekvieno sutarties diegimo.
+
+Vietinis Hardhat tinklas pateikia iš anksto finansuotas paskyras. MetaMask įtraukite demonstravimui reikalingas paskyras importuodami jų privačius raktus iš `hardhat node` terminalo išvesties:
 
 | Hardhat paskyra | Vaidmuo        |
 | --------------- | -------------- |
@@ -208,27 +207,43 @@ Demonstravimo paskyrų išdėstymas:
 | `Account #2`    | Kurjeris       |
 | `Account #3`    | Ginčų teisėjas |
 
-Norint pradėti demonstraciją nuo pradinės būsenos, reikia iš naujo paleisti vietinį tinklą, iš naujo įdiegti sutartį ir pakartoti pradinės konfigūracijos scenarijų. Pakartotiniam diegimui naudojamas `--reset` parametras:
+MetaMask pasirinkite arba pridėkite vietinį tinklą su RPC `http://127.0.0.1:8545` ir `chain ID 31337`. Naudokite tik vietinio Hardhat tinklo paskyras ir jų privačius raktus – neimportuokite jų į tikrą tinklą ir nenaudokite realių lėšų paskyrų demonstravimui.
+
+### 8.6. Interneto sąsajos paleidimas
+
+Po diegimo, pradinės būsenos paruošimo ir konfigūracijos eksporto paleiskite sąsają iš pagrindinio katalogo:
+
+```bash
+npm --prefix frontend run dev -- --host 127.0.0.1
+```
+
+Atverkite Vite terminale nurodytą vietinį adresą (paprastai `http://127.0.0.1:5173`), prijunkite MetaMask ir pasirinkite Hardhat Local tinklą bei demonstravimo vaidmeniui skirtą paskyrą.
+
+### 8.7. Demonstracijos grąžinimas į pradinę būseną
+
+Sustabdykite vietinį tinklą `Ctrl+C` klavišais ir paleiskite jį iš naujo pirmajame terminale. Tuomet antrajame terminale iš naujo įdiekite sutartį, paruoškite pradinę būseną ir atnaujinkite sąsajos konfigūraciją:
 
 ```bash
 npx hardhat ignition deploy ./ignition/modules/PrekiuPirkimas.ts --network localhost --reset
+npx hardhat run scripts/setup.ts --network localhost
+npx hardhat run scripts/export_frontend_config.ts
 ```
 
-Po diegimo dar kartą paleidžiamas `setup.ts` scenarijus.
+Iš naujo paleidus tinklą, ankstesnė grandinės būsena pašalinama. `--reset` nurodo Ignition iš naujo atlikti diegimą, o `setup.ts` atkuria pradines prekes. Sąsajos Vite serverį galima palikti veikiantį; atnaujinus konfigūracijos failą, naršyklėje perkraukite puslapį.
 
 ## 9. Testavimas
 
-Automatiniai išmaniosios sutarties testai vykdomi naudojant Hardhat ir Mocha / Chai:
+Automatinius išmaniosios sutarties testus paleiskite projekto pagrindiniame kataloge:
 
 ```bash
 npx hardhat test
 ```
 
-Testais tikrinami pagrindiniai sistemos scenarijai ir proceso taisyklės. Šiuo metu tikrinama:
+Testai apima prekių valdymą, kelių ir atskirų užsakymų kūrimą, mokėjimus bei grąžinimus, vaidmenų teises, terminus ir ginčų sprendimą.
 
-- Sėkmingas kelių prekių užsakymo sukūrimas ir apmokėjimas.
-- Užsakymo patvirtinimas, kurjerio pristatymo patvirtinimas ir pirkėjo gavimo patvirtinimas.
-- Pardavėjo galimybė atsiimti užbaigto užsakymo mokėjimą.
-- Neleistini veiksmai, pavyzdžiui, bandymas patvirtinti užsakymą ne pardavėjo paskyra.
-- Užsakymo atšaukimas ir pinigų grąžinimas.
-- Terminų ir ginčų sprendimo logika.
+Patikros šio README atnaujinimo metu:
+
+- `npx hardhat compile` – sėkmingai.
+- `npx hardhat test` – visi 26 testai sėkmingi.
+- `npm --prefix frontend run lint` – komanda baigiasi sėkmingai, tačiau pateikia įspėjimų.
+- `npm --prefix frontend run build` – sėkmingai; Vite pateikia įspėjimą, kad sugeneruotas JavaScript paketas viršija 500 kB.

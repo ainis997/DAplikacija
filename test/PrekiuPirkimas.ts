@@ -4,13 +4,13 @@ import hre from "hardhat";
 const { ethers, networkHelpers } = await hre.network.create();
 
 const Busena = {
-    Uzsakyta: 1n,
-    Patvirtinta: 2n,
-    Pristatyta: 3n,
-    Baigta: 4n,
-    Atsaukta: 5n,
-    Gince: 6n,
-    GincasPirkejoNaudai: 7n
+    Uzsakyta: 0n,
+    Patvirtinta: 1n,
+    Pristatyta: 2n,
+    Baigta: 3n,
+    Atsaukta: 4n,
+    Gince: 5n,
+    GincasPirkejoNaudai: 6n
 };
 
 describe("PrekiuPirkimas", function () {
@@ -625,6 +625,7 @@ describe("PrekiuPirkimas", function () {
             const {
                 sutartis,
                 pirkejas,
+                pardavejas,
                 kurjeris,
                 kainaA
             } = await networkHelpers.loadFixture(parengtiSutarti);
@@ -645,14 +646,15 @@ describe("PrekiuPirkimas", function () {
             await networkHelpers.time.increase(2 * 24 * 60 * 60 - 60);
 
             await expect(
-                sutartis.connect(pirkejas).uzbaigtPasibaigusGavimoPatvirtinimoTerminui(1n)
+                sutartis.connect(pardavejas).uzbaigtPasibaigusGavimoPatvirtinimoTerminui(1n)
             ).to.revert(ethers);
         });
 
-        it("Užsakymą gali užbaigti bet kuris naudotojas pasibaigus gavimo patvirtinimo terminui", async function () {
+        it("Užsakymą gali užbaigti tik pardavėjas pasibaigus gavimo patvirtinimo terminui", async function () {
             const {
                 sutartis,
                 pirkejas,
+                pardavejas,
                 kurjeris,
                 kitas,
                 kainaA
@@ -673,7 +675,12 @@ describe("PrekiuPirkimas", function () {
 
             await networkHelpers.time.increase(2 * 24 * 60 * 60 + 60);
 
-            await sutartis.connect(kitas)
+            await expect(
+                sutartis.connect(kitas)
+                    .uzbaigtPasibaigusGavimoPatvirtinimoTerminui(1n)
+            ).to.revert(ethers);
+
+            await sutartis.connect(pardavejas)
                 .uzbaigtPasibaigusGavimoPatvirtinimoTerminui(1n);
 
             const duomenys = await sutartis.gautUzsakymoDuomenis(1n);

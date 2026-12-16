@@ -4,7 +4,6 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { DappoKontekstoTeikejas, useDapp } from './hooks/useDapp';
 import { PrekiuPsl } from './pages/PrekiuPsl';
 import { UzsakymuPsl } from './pages/UzsakymuPsl';
-import { GincuPsl } from './pages/GincuPsl';
 import Header from './components/Header';
 import { prijungtPinigine } from './services/contract';
 import { KrepselioPsl } from './pages/KrepselioPsl';
