@@ -4,6 +4,8 @@
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.25rem 0;
+  padding: clamp(1.1rem, 3vw, 1.55rem);
+  background-color: rgba(255, 255, 255, 0.82);
 }
 
 .site-header h1 {
@@ -11,6 +13,7 @@
   margin-bottom: 0;
   font-size: clamp(1.35rem, 3vw, 2rem);
   letter-spacing: -0.025em;
+  color: var(--color-primary-dark);
 }
 
 .wallet-panel {

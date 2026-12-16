@@ -51,7 +51,7 @@ function AppContent() {
           <nav className="app-nav" aria-label="Pagrindinis meniu">
             <Link to="/">Prekės</Link>
             <Link to="/uzsakymai">Užsakymai</Link>
-            <Link to="/gincai">Ginčai</Link>
+            {/* <Link to="/gincai">Ginčai</Link> */}
             <Link to="/krepselis">
               Krepšelis
               {krepselioPrekiuSk > 0 && (
@@ -75,7 +75,7 @@ function AppContent() {
           <Routes>
             <Route path="/" element={<PrekiuPsl />} />
             <Route path="/uzsakymai" element={<UzsakymuPsl />} />
-            <Route path="/gincai" element={<GincuPsl />} />
+            {/* <Route path="/gincai" element={<GincuPsl />} /> */}
             <Route path="/krepselis" element={<KrepselioPsl />} />
             <Route path="/apie" element={<ApiePsl />} />
           </Routes>

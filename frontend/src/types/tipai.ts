@@ -25,3 +25,8 @@ export type Uzsakymas = {
   pardavejoIrodymuHash: string;
   pozicijos: UzsakymoPozicija[];
 };
+
+// užsakymai
+
+export type Krepselis = Record<number, number>;
+export type PaskyruKrepseliai = Record<string, Krepselis>;

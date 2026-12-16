@@ -17,6 +17,7 @@
   border: 1px solid rgba(219, 226, 236, 0.9);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.82);
+  /* background: var(--color-primary); */
   box-shadow: 0 8px 24px rgba(25, 42, 70, 0.06);
   backdrop-filter: blur(10px);
 }
@@ -25,6 +26,7 @@
   border-radius: 8px;
   padding: 0.65rem 0.9rem;
   color: #475569;
+  /* color: rgba(255, 255, 255, 0.9); */
   font-weight: 650;
   text-decoration: none;
   transition: color 160ms ease, background-color 160ms ease;
@@ -33,6 +35,8 @@
 .app-nav a:hover {
   color: var(--color-primary-dark);
   background: #edf3ff;
+  /* color: white; */
+  /* background: rgba(255, 255, 255, 0.25); */
 }
 
 .cart-count {

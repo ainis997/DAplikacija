@@ -89,7 +89,10 @@ export function PrekesKorta({
           }
           onClick={() => pridetKrepselin(preke.id, Number(kiekis))}
         >
-          Į krepšelį
+          {/* Į krepšelį */}
+          <span className="material-icons">
+            add_shopping_cart
+          </span>
         </button>
       </div>
 

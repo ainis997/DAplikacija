@@ -17,7 +17,7 @@ export default function Header({
 }: HeaderProps) {
 
     return (
-        <header className="site-header">
+        <header className="panel site-header">
             <h1>Prekių užsakymo sistema</h1>
             <div className="wallet-panel">
                 {accountas ? (
