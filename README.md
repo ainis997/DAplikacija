@@ -15,12 +15,12 @@ Projektas palaiko kelis nepriklausomus užsakymus, pristatymo ir gavimo patvirti
 
 Sistemoje numatyti keturi pagrindiniai vaidmenys:
 
-| Dalyvis        | Teisės ir atsakomybės                                                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dalyvis        | Teisės ir atsakomybės                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pardavėjas     | Prideda naujas prekes, keičia jų informaciją bei likučius, patvirtina užsakymus, paskiria patvirtintą kurjerį ir atsiima užbaigtų užsakymų mokėjimus. |
-| Pirkėjas       | Perka prekes, apmoka užsakymus, gali atšaukti dar nepatvirtintą užsakymą, patvirtina prekių gavimą ir prireikus inicijuoja ginčą.           |
-| Kurjeris       | Gali patvirtinti tik jam priskirto užsakymo pristatymą.                                                                                     |
-| Ginčų teisėjas | Išnagrinėja inicijuotą ginčą ir priima sprendimą, ar mokėjimas turi būti grąžintas pirkėjui, ar perduotas pardavėjui.                       |
+| Pirkėjas       | Perka prekes, apmoka užsakymus, gali atšaukti dar nepatvirtintą užsakymą, patvirtina prekių gavimą ir prireikus inicijuoja ginčą.                     |
+| Kurjeris       | Gali patvirtinti tik jam priskirto užsakymo pristatymą.                                                                                               |
+| Ginčų teisėjas | Išnagrinėja inicijuotą ginčą ir priima sprendimą, ar mokėjimas turi būti grąžintas pirkėjui, ar perduotas pardavėjui.                                 |
 
 Šioje versijoje naudojamas vienas pardavėjas, kurio adresas nustatomas sutarties diegimo metu. Patvirtinto kurjerio ir ginčų teisėjo adresai taip pat perduodami konstruktoriui. Kiekvienam užsakymui pardavėjas gali priskirti tik šį patvirtintą kurjerį.
 
@@ -243,8 +243,127 @@ npx hardhat test
 
 Testai apima prekių valdymą, kelių ir atskirų užsakymų kūrimą, mokėjimus bei grąžinimus, vaidmenų teises, terminus ir ginčų sprendimą.
 
-Patikros šio README atnaujinimo metu:
+Patikros:
 
 - `npx hardhat compile` – sėkmingai.
-- `npx hardhat test` – visi 26 testai sėkmingi.
+- `npx hardhat test` – visi 29 testai sėkmingi.
 - `npm --prefix frontend run build` – sėkmingai.
+
+### Testavimo rezultatai
+
+Žemiau pateikti testavimo `npx hardhat test` rezultatai.
+
+```
+PrekiuPirkimas
+    Prekių valdymas
+      ✔ Pardavėjas gali pridėti naują prekę (74ms)
+      ✔ Kitas naudotojas negali pridėti prekės
+      ✔ Pardavėjas gali atnaujinti prekės duomenis
+      ✔ Negalima pridėti prekės su netinkamais duomenimis
+    Užsakymų kūrimas
+      ✔ Galima sukurti užsakymą su keliomis skirtingomis prekėmis
+      ✔ Ginčų teisėjas negali pirkti prekių
+      ✔ Patvirtintas kurjeris negali pirkti prekių
+      ✔ Galima sukurti kelis nepriklausomus užsakymus
+      ✔ Netinkama mokėjimo suma neleidžia sukurti užsakymo
+      ✔ Negalima užsakyti neegzistuojančios prekės ar netinkamo kiekio
+      ✔ Pardavėjas negali pats pirkti prekių
+    Užsakymų atšaukimas ir pinigų grąžinimas
+      ✔ Pirkėjas gali atšaukti nepatvirtintą užsakymą ir atkurti prekių likučius
+      ✔ Kitas naudotojas negali atšaukti užsakymo ar atsiimti pirkėjo lėšų
+      ✔ Pirkėjas negali antrą kartą atsiimti tų pačių lėšų
+      ✔ Negalima įprastai atšaukti jau patvirtinto užsakymo
+    Pagrindinis užsakymo procesas
+      ✔ Užsakymas sėkmingai įvykdomas nuo pirkimo iki mokėjimo pardavėjui
+      ✔ Negalima atsiimti mokėjimo, kol užsakymas nėra baigtas
+      ✔ Pardavėjas negali patvirtinti jau patvirtinto užsakymo antrą kartą
+      ✔ Pardavėjas gali priskirti tik patvirtintą kurjerį
+      ✔ Negalima patvirtinti neegzistuojančio užsakymo
+      ✔ Kitas naudotojas negali patvirtinti užsakymo
+    Užsakymų terminai
+      ✔ Pirkėjas negali atšaukti nepristatyto užsakymo iki pristatymo termino pabaigos
+      ✔ Pirkėjas gali atšaukti nepristatytą užsakymą pasibaigus terminui
+      ✔ Užsakymas negali būti automatiškai užbaigtas iki gavimo patvirtinimo termino pabaigos
+      ✔ Užsakymą gali užbaigti tik pardavėjas pasibaigus gavimo patvirtinimo terminui
+    Ginčų sprendimas
+      ✔ Pirkėjas gali pradėti ginčą po pristatymo patvirtinimo
+      ✔ Ginčą gali išspręsti tik ginčų teisėjas
+      ✔ Jeigu ginčas išsprendžiamas pirkėjo naudai, pirkėjas gali atgauti pinigus
+      ✔ Jeigu ginčas išsprendžiamas pardavėjo naudai, pardavėjas gali atsiimti pinigus
+
+
+  29 passing (294ms)
+
+
+29 passing (29 mocha)
+```
+
+## 10. Skirtumai tarp v0.3 ir v0.2
+
+v0.3 su DI pagalba buvo įgyvendinti kelių sistemos aspektų patobulinimai:
+
+- Naudotojų teisės
+
+  - Pirkėjai mato tik savo užsakymus, o pardavėjas, kurjeris, ginčų teisėjas – visus.
+  - Uždrausta kurjeriams ir ginčų teisėjams bandyti pirkti prekes.
+  - Įtvirtinti sutartyje patvirtinti kurjeriai, užsakymus pristatyti gali tik jie.
+
+- Kodo struktūros tvarkymas
+
+  - Pagerinta naudotojo sąsajos (React) komponentų, hook'ų, klaidų kodo struktūra.
+
+- Pranešimų rodymo tobulinimai
+  - Pagerintas klaidų ir kitų pranešimų turinys.
+  - Įgyvendintas paprastų būsenos pranešimų laikinas rodymas.
+
+## 11. Aplikacijos grafinė sąsaja
+
+Šiame skyrelyje pateikiama aplikacijos grafinės sąsajos ekranvaizdžių.
+
+Svetainės prekių puslapis su MetaMask plėtinio langu dešinėje (prijungta paskyra: pirkėjo).
+
+![alt text](images/image.png)
+
+Pirkėjo krepšelio puslapis. Mygtukas "Pirkti visas prekes" iškvies išmaniojo kontrakto funkciją `pirktPrekes`, jei tokia transakcija bus patvirtinta MetaMask.
+
+![alt text](images/image-1.png)
+
+Krepšelio pirkimo procesas:
+
+![alt text](images/image-2.png)
+
+Užsakymų puslapyje matomas naujasis užsakymas. Užsakymo lango apačioje matomas mygtukas "Atšaukti užsakymą", kuris vykdytų išmaniosios sutarties funkciją `atsauktUzsakyma`.
+
+![alt text](images/image-3.png)
+
+Tas pats užsakymas pardavėjo užsakymų puslapio rodinyje. Mygtukas "Patvirtinti užsakymą" – sutarties `patvirtintUzsakyma`.
+
+![alt text](images/image-4.png)
+
+Patvirtinto užsakymo (su nustatytu kurjeriu) rodinys kurjeriui. Mygtukas "Patvirtinti pristatymą" – sutarties `patvirtintPristatyma`.
+
+![alt text](images/image-5.png)
+
+Patvirtinto pristatymo užsakymo rodinys pirkėjui. Pirkėjas gali patvirtinti prekių gavimą arba pradėti ginčą pardavėjo atžvilgiu jei pirkėjas turi tam tikrų pretenzijų. Mygtukas "Patvirtinti gavimą" – sutarties `patvirtintGavima`. Mygtukas "Pradėti ginčą" – sutarties `pradetGinca`.
+
+![alt text](images/image-6.png)
+
+Ginče esančio užsakymo rodinys pardavėjui. Pateikiamas teksto laukelis pardavėjui atsakyti į pirkėjo ginčą ir pateikti savo įrodymus. Mygtukas "Pateikti įrodymus" – sutarties `pateiktPardavejoIrodymuMaisa`.
+
+![alt text](images/image-7.png)
+
+Ginčų teisėjo matomas ginče esančio užsakymo rodinys. Teisėjas, susipažinęs su pirkėjo ir pardavimo įrodymais gali nuspręsti ginčo laimėtoją. Ginčo laimėtojo pasirinkimas iškvies išmaniosios sutarties funkciją `issprestGinca`.
+
+![alt text](images/image-8.png)
+
+Ginčą laimėjęs pirkėjas turi galimybę susigrąžinti savo mokėjimą. Pralaimėjęs pardavėjas nebegali gauti užsakymo mokėjimo. Mygtukas "Susigrąžinti mokėjimą" – sutarties `grazintMokejima`.
+
+![alt text](images/image-9.png)
+
+Sėkmingai gauto užsakymo ar pardavėjo laimėto ginčo atveju pardavėjas gali gauti priklausantį mokėjimą. Mygtukas "Gauti mokėjimą" – sutarties `igytMokejima`.
+
+![alt text](images/image-10.png)
+
+## 12. DI naudojimas
+
+Projekto kūrime dalinai naudotas DI. DI naudotas v0.3 patobulinimams, testams, aplikacijos grafinės sąsajos stiliams (CSS), taip pat dalinai naudotas dokumentacijai (README.md), grafinės sąsajos kodui, konfigūracijų sąrankai, klaidoms rasti, įvairiems patarimams bei pasiūlymams.
